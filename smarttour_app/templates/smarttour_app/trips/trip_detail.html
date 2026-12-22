@@ -1,0 +1,123 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static %}
+{% load custom_filters %}
+{% block title %}{{ trip.title }} - SmartTour{% endblock %}
+
+{% block content %}
+<div class="st-container" style="padding: 3rem 1.25rem 5rem; padding-top: calc(var(--st-nav-height) + 2rem);">
+    <div class="journey-header reveal">
+        <span class="hero-eyebrow" style="opacity:1; animation:none;">Saved Trip</span>
+        <h2>{{ trip.title }}</h2>
+        <p class="mb-0" style="opacity:0.85;">{% if trip.source and trip.destination %}<i class="bi bi-geo-alt"></i> {{ trip.source }} &rarr; {{ trip.destination.name }} · {% endif %}{{ trip.days }} days · {{ trip.travelers }} travelers · {{ trip.get_travel_type_display|default:trip.travel_type|title }}</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 justify-content-end mb-4 reveal">
+        <a href="{% url 'download_pdf' trip.pk %}" class="st-btn st-btn-green"><i class="bi bi-file-pdf"></i> Download PDF</a>
+        <a href="{% url 'review_trip' trip.pk %}" class="st-btn st-btn-primary"><i class="bi bi-star"></i> Review</a>
+    </div>
+
+    <div class="row g-3 mb-4 reveal">
+        <div class="col-6 col-lg-3">
+            <div class="summary-card text-center">
+                <p class="text-muted small mb-1">Budget</p>
+                <h5 class="fw-bold text-success mb-0">₹{{ trip.budget|floatformat:0 }}</h5>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="summary-card text-center">
+                <p class="text-muted small mb-1">Estimated Cost</p>
+                <h5 class="fw-bold {% if trip.is_over_budget %}text-danger{% else %}text-success{% endif %} mb-0">₹{{ trip.estimated_cost|floatformat:0 }}</h5>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="summary-card text-center">
+                <p class="text-muted small mb-1">Transport</p>
+                <h5 class="mb-0">{{ trip.get_transportation_type_display }}</h5>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="summary-card text-center">
+                <p class="text-muted small mb-1">Status</p>
+                <h5 class="mb-0">{{ trip.get_status_display }}</h5>
+            </div>
+        </div>
+    </div>
+
+    {% if trip.is_over_budget %}
+    <div class="budget-alert over-budget p-3 mb-4 reveal">
+        <i class="bi bi-exclamation-triangle-fill text-danger"></i> This trip is over budget by ₹{{ trip.estimated_cost|subtract:trip.budget|floatformat:0 }}.
+    </div>
+    {% else %}
+    <div class="budget-alert under-budget p-3 mb-4 reveal">
+        <i class="bi bi-check-circle-fill text-success"></i> This trip is within budget. Remaining: ₹{{ trip.budget|subtract:trip.estimated_cost|floatformat:0 }}
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="rec-section-header reveal">
+                <div class="rec-section-icon"><i class="bi bi-calendar2-week"></i></div>
+                <h4>Day-wise Itinerary</h4>
+            </div>
+
+            <div class="itinerary-timeline reveal">
+                {% for day_num, day_places in days %}
+                <div class="timeline-day">
+                    <div class="day-header">
+                        <span class="day-header-num">{{ day_num }}</span>
+                        Day {{ day_num }}
+                    </div>
+                    <div class="timeline-track">
+                        {% for tp in day_places %}
+                        <div class="timeline-item">
+                            <div class="timeline-time-block">
+                                <span class="timeline-time">{{ tp.visit_time }}</span>
+                            </div>
+                            <div class="timeline-icon-wrap">
+                                <i class="bi {{ tp.place.get_category_icon }}"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6>{{ tp.place.name }}</h6>
+                                <p><i class="bi {{ tp.place.get_category_icon }}"></i> {{ tp.place.get_category_display }} · {{ tp.place.visit_duration }}h · {% if tp.place.entry_fee %}₹{{ tp.place.entry_fee|floatformat:0 }}{% else %}Free{% endif %}</p>
+                                <a href="{% url 'place_detail' tp.place.slug %}" class="st-btn st-btn-outline-green st-btn-sm mt-1">View Attraction</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted">No itinerary attractions saved.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            {% if trip.selected_hotel %}
+            <div class="sidebar-card reveal">
+                <h6><i class="bi bi-building me-2"></i>Hotel</h6>
+                <p class="fw-bold mb-1">{{ trip.selected_hotel.name }}</p>
+                <p class="listing-card-stars mb-1">{{ trip.selected_hotel.get_stars_display }}</p>
+                <p class="small mb-2">₹{{ trip.selected_hotel.price_per_night|floatformat:0 }}/night</p>
+                {% if trip.selected_hotel.booking_url %}
+                <a href="{{ trip.selected_hotel.booking_url }}" target="_blank" class="st-btn st-btn-primary w-100 st-btn-sm">Check Availability <i class="bi bi-box-arrow-up-right"></i></a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if trip_restaurants %}
+            <div class="sidebar-card reveal">
+                <h6><i class="bi bi-cup-straw me-2"></i>Restaurants</h6>
+                {% for tr in trip_restaurants %}
+                <p class="small mb-2"><strong>{{ tr.restaurant.name }}</strong> · {{ tr.restaurant.get_price_range_display }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="d-grid gap-2 reveal">
+                <a href="{% url 'download_pdf' trip.pk %}" class="st-btn st-btn-green"><i class="bi bi-file-pdf"></i> Download Trip PDF</a>
+                <a href="{% url 'delete_trip' trip.pk %}" class="st-btn st-btn-outline-green" style="color:#c0392b; border-color:#c0392b;"><i class="bi bi-trash"></i> Delete Trip</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

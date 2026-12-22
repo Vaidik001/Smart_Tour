@@ -1,0 +1,93 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static %}
+{% block title %}{{ destination.name }} - SmartTour{% endblock %}
+
+{% block content %}
+<div class="destination-hero" style="background-image: linear-gradient(rgba(15,61,46,0.35), rgba(15,61,46,0.75)), url('{{ destination.get_image_url }}');">
+    <div class="st-container text-white py-5" style="width:100%;">
+        <span class="hero-eyebrow" style="opacity:1; animation:none;">{{ destination.state }}</span>
+        <h1 class="hero-title" style="font-size:clamp(2rem,5vw,3.5rem); text-align:left;">{{ destination.name }}</h1>
+        <p class="mb-2" style="color:rgba(255,255,255,0.9);"><i class="bi bi-star-fill text-warning"></i> {{ destination.rating }}/5 · Best time: {{ destination.best_time }} · From ₹{{ destination.approximate_budget|floatformat:0 }}</p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a href="{% url 'plan_trip' %}" class="st-btn st-btn-primary"><i class="bi bi-map"></i> Plan Trip Here</a>
+            <a href="{% url 'hotel_list' %}?destination={{ destination.slug }}" class="st-btn st-btn-outline-light"><i class="bi bi-building"></i> Hotels</a>
+            <a href="{% url 'restaurant_list' %}?destination={{ destination.slug }}" class="st-btn st-btn-outline-light"><i class="bi bi-cup-straw"></i> Restaurants</a>
+        </div>
+    </div>
+</div>
+
+<div class="st-container" style="padding: 3rem 1.25rem 5rem;">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="reveal">
+                <span class="section-eyebrow">About</span>
+                <h2 class="section-title">About {{ destination.name }}</h2>
+                <p class="text-muted" style="font-size:1.05rem; line-height:1.8;">{{ destination.description }}</p>
+            </div>
+
+            <div class="mt-5 reveal">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <span class="section-eyebrow">Attractions to visit</span>
+                        <h2 class="section-title mb-0">Attractions <span class="text-muted" style="font-size:1rem;">({{ places.count }})</span></h2>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    {% for place in places|slice:":4" %}
+                    <div class="col-md-6">
+                        <div class="place-card-mini h-100">
+                            <div class="row g-0">
+                                <div class="col-5">
+                                    <img src="{{ place.get_image_url }}" class="w-100 h-100" style="object-fit:cover; min-height:140px;" alt="{{ place.name }}">
+                                </div>
+                                <div class="col-7">
+                                    <div class="p-3">
+                                        <h6 class="fw-bold mb-1" style="font-family:'Playfair Display',serif;">{{ place.name }}</h6>
+                                        <p class="text-muted small mb-1"><i class="bi {{ place.get_category_icon }}"></i> {{ place.get_category_display }} · <i class="bi bi-star-fill text-warning"></i> {{ place.rating }}</p>
+                                        <p class="small text-muted mb-2">{{ place.description|truncatewords:8 }}</p>
+                                        <a href="{% url 'place_detail' place.slug %}" class="st-btn st-btn-outline-green st-btn-sm">Details</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">No attractions added yet.</p>
+                    {% endfor %}
+                </div>
+
+                {% if places %}
+                <div class="text-center mt-4">
+                    <a href="{% url 'attraction_list' %}?destination={{ destination.slug }}" class="st-btn st-btn-outline-green px-4 py-2">
+                        <i class="bi bi-compass"></i> View All Attractions
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="sidebar-card reveal">
+                <h6><i class="bi bi-info-circle me-2"></i>Quick Info</h6>
+                <table class="table table-sm mb-3">
+                    <tr><td class="text-muted"><i class="bi bi-star-fill text-warning"></i> Rating</td><td class="fw-bold">{{ destination.rating }}/5</td></tr>
+                    <tr><td class="text-muted"><i class="bi bi-calendar3"></i> Best Time</td><td>{{ destination.best_time }}</td></tr>
+                    <tr><td class="text-muted"><i class="bi bi-cash"></i> Approx Budget</td><td class="fw-bold text-success">₹{{ destination.approximate_budget|floatformat:0 }}</td></tr>
+                    <tr><td class="text-muted"><i class="bi bi-geo-alt"></i> Coordinates</td><td class="small">{{ destination.latitude }}, {{ destination.longitude }}</td></tr>
+                </table>
+                <a href="https://www.google.com/maps/search/?api=1&query={{ destination.latitude }},{{ destination.longitude }}" target="_blank" class="st-btn st-btn-outline-green w-100 mb-2"><i class="bi bi-map"></i> Open in Google Maps</a>
+                <a href="{% url 'plan_trip' %}" class="st-btn st-btn-green w-100"><i class="bi bi-map"></i> Plan Trip Here</a>
+            </div>
+
+            <div class="sidebar-card reveal">
+                <h6><i class="bi bi-building me-2"></i>Stays &amp; Dining</h6>
+                <p class="small text-muted mb-3">Explore accommodations and restaurants in {{ destination.name }}.</p>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'hotel_list' %}?destination={{ destination.slug }}" class="st-btn st-btn-outline-green"><i class="bi bi-building"></i> View Hotels</a>
+                    <a href="{% url 'restaurant_list' %}?destination={{ destination.slug }}" class="st-btn st-btn-outline-green"><i class="bi bi-cup-straw"></i> View Restaurants</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

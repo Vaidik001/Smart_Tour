@@ -1,0 +1,36 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static %}
+{% block title %}Profile - SmartTour{% endblock %}
+
+{% block content %}
+<div class="st-container" style="padding: 3rem 1.25rem 5rem; padding-top: calc(var(--st-nav-height) + 2rem);">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="auth-card reveal" style="max-width:100%;">
+                <div class="text-center mb-4">
+                    <div class="feature-icon mx-auto"><i class="bi bi-person-circle"></i></div>
+                    <span class="section-eyebrow">Account</span>
+                    <h2 style="font-family:'Playfair Display',serif;">My Profile</h2>
+                    <p class="text-muted">{{ user.username }} · {{ user.email }}</p>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Full Name</label>
+                        {{ form.full_name }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Phone</label>
+                        {{ form.phone }}
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Bio</label>
+                        {{ form.bio }}
+                    </div>
+                    <button type="submit" class="st-btn st-btn-green w-100">Update Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

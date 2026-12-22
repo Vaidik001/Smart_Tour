@@ -1,0 +1,123 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static %}
+{% block title %}Review Trip - SmartTour{% endblock %}
+
+{% block content %}
+<div class="st-container" style="padding: 3rem 1.25rem 5rem; padding-top: calc(var(--st-nav-height) + 2rem);">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="auth-card reveal" style="max-width:100%;">
+                <div class="text-center mb-4">
+                    <div class="feature-icon mx-auto"><i class="bi bi-star-fill" style="color:var(--st-gold);"></i></div>
+                    <span class="section-eyebrow">Share feedback</span>
+                    <h2 style="font-family:'Playfair Display',serif;">Review Your Trip</h2>
+                    <p class="text-muted">{{ trip.title }}</p>
+                </div>
+                <form method="post" id="review-form">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">How was your trip? <span class="text-danger">*</span></label>
+                        <div class="star-rating" id="overall-stars">
+                            <i class="bi bi-star" data-value="1"></i>
+                            <i class="bi bi-star" data-value="2"></i>
+                            <i class="bi bi-star" data-value="3"></i>
+                            <i class="bi bi-star" data-value="4"></i>
+                            <i class="bi bi-star" data-value="5"></i>
+                        </div>
+                        {{ form.rating }}
+                        {% if form.rating.errors %}<div class="text-danger small mt-1">{{ form.rating.errors|join:", " }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">How useful was our recommendation?</label>
+                        <div class="star-rating" id="rec-stars">
+                            <i class="bi bi-star" data-value="1"></i>
+                            <i class="bi bi-star" data-value="2"></i>
+                            <i class="bi bi-star" data-value="3"></i>
+                            <i class="bi bi-star" data-value="4"></i>
+                            <i class="bi bi-star" data-value="5"></i>
+                        </div>
+                        {{ form.recommendation_helpful }}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">How was the itinerary?</label>
+                        <div class="star-rating" id="itin-stars">
+                            <i class="bi bi-star" data-value="1"></i>
+                            <i class="bi bi-star" data-value="2"></i>
+                            <i class="bi bi-star" data-value="3"></i>
+                            <i class="bi bi-star" data-value="4"></i>
+                            <i class="bi bi-star" data-value="5"></i>
+                        </div>
+                        {{ form.itinerary_rating }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Share your experience</label>
+                        {{ form.comment }}
+                    </div>
+
+                    <div class="mb-4 form-check">
+                        {{ form.would_use_again }}
+                        <label class="form-check-label">Would you use SmartTour again?</label>
+                    </div>
+
+                    <button type="submit" class="st-btn st-btn-green w-100">Submit Review</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.star-rating').forEach(container => {
+    const stars = container.querySelectorAll('i');
+    const hiddenInput = container.parentElement.querySelector('input[type="hidden"]');
+
+    stars.forEach(star => {
+        star.addEventListener('click', function() {
+            const val = parseInt(this.dataset.value);
+            hiddenInput.value = val;
+            stars.forEach((s, i) => {
+                s.classList.remove('bi-star', 'bi-star-fill', 'active');
+                s.classList.add(i < val ? 'bi-star-fill' : 'bi-star');
+                if (i < val) s.classList.add('active');
+            });
+        });
+        star.addEventListener('mouseenter', function() {
+            const val = parseInt(this.dataset.value);
+            stars.forEach((s, i) => {
+                s.classList.remove('bi-star', 'bi-star-fill');
+                s.classList.add(i < val ? 'bi-star-fill' : 'bi-star');
+            });
+        });
+    });
+
+    container.addEventListener('mouseleave', function() {
+        const val = parseInt(hiddenInput.value) || 0;
+        stars.forEach((s, i) => {
+            s.classList.remove('bi-star', 'bi-star-fill');
+            s.classList.add(i < val ? 'bi-star-fill' : 'bi-star');
+        });
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.star-rating').forEach(container => {
+        const hiddenInput = container.parentElement.querySelector('input[type="hidden"]');
+        const val = parseInt(hiddenInput.value);
+        if (val) {
+            const stars = container.querySelectorAll('i');
+            stars.forEach((s, i) => {
+                s.classList.remove('bi-star', 'bi-star-fill');
+                s.classList.add(i < val ? 'bi-star-fill' : 'bi-star');
+                if (i < val) s.classList.add('active');
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

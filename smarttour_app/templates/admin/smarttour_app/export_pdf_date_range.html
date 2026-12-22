@@ -1,0 +1,265 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+  .export-card {
+    max-width: 680px;
+    margin: 20px auto;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(15, 61, 46, 0.08);
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+  }
+  .export-header {
+    background: linear-gradient(135deg, #0f3d2e 0%, #165b45 100%);
+    color: #ffffff;
+    padding: 24px 28px;
+  }
+  .export-header h2 {
+    margin: 0 0 6px 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .export-header p {
+    margin: 0;
+    font-size: 13px;
+    color: #d1fae5;
+  }
+  .export-body {
+    padding: 28px;
+  }
+  .mode-option {
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: #fafafa;
+  }
+  .mode-option:hover {
+    border-color: #0f3d2e;
+    background: #f0fdf4;
+  }
+  .mode-option.active {
+    border-color: #0f3d2e;
+    background: #f0fdf4;
+    box-shadow: 0 0 0 1px #0f3d2e;
+  }
+  .mode-option label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    margin: 0;
+    font-size: 14px;
+    color: #1e293b;
+    font-weight: 600;
+  }
+  .mode-option input[type="radio"] {
+    margin-right: 12px;
+    width: 18px;
+    height: 18px;
+    accent-color: #0f3d2e;
+  }
+  .mode-desc {
+    margin: 6px 0 0 30px;
+    font-size: 12.5px;
+    color: #64748b;
+    font-weight: normal;
+  }
+  .date-pickers-box {
+    margin-top: 14px;
+    margin-left: 30px;
+    padding: 16px 18px;
+    background: #ffffff;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+  }
+  .date-row {
+    display: flex;
+    gap: 20px;
+  }
+  .date-group {
+    flex: 1;
+  }
+  .date-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .date-group input[type="date"] {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13.5px;
+    color: #1e293b;
+    background: #ffffff;
+    box-sizing: border-box;
+  }
+  .date-group input[type="date"]:focus {
+    outline: none;
+    border-color: #0f3d2e;
+    box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.12);
+  }
+  .export-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+  }
+  .btn-export-pdf {
+    background: #0f3d2e;
+    color: #ffffff;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .btn-export-pdf:hover {
+    background: #165b45;
+    color: #ffffff;
+  }
+  .btn-cancel-export {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    padding: 9px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.15s ease;
+  }
+  .btn-cancel-export:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+    text-decoration: none;
+  }
+  .info-bar {
+    font-size: 12.5px;
+    color: #64748b;
+    margin-bottom: 20px;
+    padding: 8px 12px;
+    background: #f8fafc;
+    border-radius: 6px;
+    border-left: 3px solid #0f3d2e;
+  }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=app_label %}">{{ app_label|capfirst }}</a>
+  &rsaquo; <a href="{{ cancel_url }}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; {% translate 'Export PDF' %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="export-card">
+  <div class="export-header">
+    <h2>Export {{ report_title }} to PDF</h2>
+    <p>Select your preferred export mode below to generate the PDF report.</p>
+  </div>
+
+  <div class="export-body">
+    <div class="info-bar">
+      Target Table: <strong>{{ report_title }}</strong> &nbsp;&bull;&nbsp; Currently Selected: <strong>{{ queryset.count }}</strong> record{{ queryset.count|pluralize }}
+    </div>
+
+    <form method="post" action="" id="pdfExportForm">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="export_as_pdf" />
+      <input type="hidden" name="apply" value="1" />
+      <input type="hidden" name="select_across" value="{{ select_across }}" />
+      {% for obj in queryset %}
+        <input type="hidden" name="_selected_action" value="{{ obj.pk }}" />
+      {% endfor %}
+
+      <!-- Mode 1: All Data -->
+      <div class="mode-option {% if export_mode != 'date_range' %}active{% endif %}" onclick="selectExportMode('all')">
+        <label>
+          <input type="radio" name="export_mode" value="all" id="mode_all" {% if export_mode != 'date_range' %}checked{% endif %} onchange="updateModeUI()">
+          All Data
+        </label>
+        <div class="mode-desc">
+          Export all available records exactly as the current PDF export does without date filtering.
+        </div>
+      </div>
+
+      <!-- Mode 2: Date Range -->
+      <div class="mode-option {% if export_mode == 'date_range' %}active{% endif %}" onclick="selectExportMode('date_range')">
+        <label>
+          <input type="radio" name="export_mode" value="date_range" id="mode_date_range" {% if export_mode == 'date_range' %}checked{% endif %} onchange="updateModeUI()">
+          Date Range
+        </label>
+        <div class="mode-desc">
+          Export only records whose date falls within the selected start and end dates (inclusive).
+        </div>
+
+        <div class="date-pickers-box" id="datePickersBox" style="{% if export_mode != 'date_range' %}display: none;{% endif %}" onclick="event.stopPropagation();">
+          <div class="date-row">
+            <div class="date-group">
+              <label for="id_from_date">From Date</label>
+              <input type="date" name="from_date" id="id_from_date" value="{{ from_date }}">
+            </div>
+            <div class="date-group">
+              <label for="id_to_date">To Date</label>
+              <input type="date" name="to_date" id="id_to_date" value="{{ to_date }}">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="export-footer">
+        <a href="{{ cancel_url }}" class="btn-cancel-export">Cancel</a>
+        <button type="submit" class="btn-export-pdf">Export PDF</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function selectExportMode(mode) {
+    if (mode === 'all') {
+      document.getElementById('mode_all').checked = true;
+    } else {
+      document.getElementById('mode_date_range').checked = true;
+    }
+    updateModeUI();
+  }
+
+  function updateModeUI() {
+    const isDateRange = document.getElementById('mode_date_range').checked;
+    const box = document.getElementById('datePickersBox');
+    const options = document.querySelectorAll('.mode-option');
+
+    if (isDateRange) {
+      box.style.display = 'block';
+      options[0].classList.remove('active');
+      options[1].classList.add('active');
+    } else {
+      box.style.display = 'none';
+      options[0].classList.add('active');
+      options[1].classList.remove('active');
+    }
+  }
+</script>
+{% endblock %}

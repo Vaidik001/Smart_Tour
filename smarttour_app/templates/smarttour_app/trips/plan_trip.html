@@ -1,0 +1,244 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static widget_tweaks %}
+{% block title %}Plan My Trip - SmartTour{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="page-hero-bg" style="background-image:url('/media/destinations/WhatsApp_Image_2026-08-29_at_11.20.22_PM.jpeg');"></div>
+    <div class="st-container">
+        <h1 class="page-hero-title">Plan Your Journey</h1>
+        <p class="page-hero-subtitle">Tell us your travel dreams — we'll craft personalized recommendations and a complete itinerary.</p>
+    </div>
+</section>
+
+<div class="st-container plan-journey" style="padding: 3rem 1.25rem 5rem;">
+    <form method="post" id="trip-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger rounded-3">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="plan-journey-layout">
+            <!-- Progress sidebar -->
+            <aside class="plan-progress reveal">
+                <p class="plan-progress-title">Your Journey</p>
+                <div class="plan-progress-step active"><span><i class="bi bi-geo-alt"></i> Destination</span></div>
+                <div class="plan-progress-step"><span><i class="bi bi-heart"></i> Interests</span></div>
+                <div class="plan-progress-step"><span><i class="bi bi-building"></i> Hotel</span></div>
+                <div class="plan-progress-step"><span><i class="bi bi-cup-straw"></i> Food</span></div>
+                <div class="plan-progress-step"><span><i class="bi bi-train-front"></i> Transport</span></div>
+            </aside>
+
+            <div class="plan-journey-form">
+                <!-- Section 1: Destination & Duration -->
+                <div class="form-section reveal" id="section-destination">
+                    <h5 class="form-section-title"><i class="bi bi-geo-alt-fill"></i> Destination &amp; Duration</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Source / Starting City <span class="text-danger">*</span></label>
+                            {{ form.source|add_class:"form-select" }}
+                            {% if form.source.errors %}<div class="text-danger small">{{ form.source.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Destination <span class="text-danger">*</span></label>
+                            {{ form.destination|add_class:"form-select" }}
+                            {% if form.destination.errors %}<div class="text-danger small">{{ form.destination.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Number of Days <span class="text-danger">*</span></label>
+                            {{ form.days|add_class:"form-control" }}
+                            {% if form.days.errors %}<div class="text-danger small">{{ form.days.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Travel Date</label>
+                            {{ form.travel_date|add_class:"form-control" }}
+                            {% if form.travel_date.errors %}<div class="text-danger small">{{ form.travel_date.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Travel Type <span class="text-danger">*</span></label>
+                            {{ form.travel_type|add_class:"form-select" }}
+                            {% if form.travel_type.errors %}<div class="text-danger small">{{ form.travel_type.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Total Budget (₹) <span class="text-danger">*</span></label>
+                            {{ form.budget|add_class:"form-control" }}
+                            {% if form.budget.errors %}<div class="text-danger small">{{ form.budget.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Travelers <span class="text-danger">*</span></label>
+                            {{ form.travelers|add_class:"form-control" }}
+                            {% if form.travelers.errors %}<div class="text-danger small">{{ form.travelers.errors|join:", " }}</div>{% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Interests -->
+                <div class="form-section reveal" id="section-interests">
+                    <h5 class="form-section-title"><i class="bi bi-heart-fill"></i> Your Interests</h5>
+                    <p class="text-muted small mb-3">Select what you enjoy — we'll match attractions accordingly.</p>
+                    <div class="interest-grid">
+                        {% for interest in form.interests %}
+                        <label class="interest-pill">
+                            {{ interest.tag }} {{ interest.choice_label }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Section 3: Hotel -->
+                <div class="form-section reveal" id="section-hotel">
+                    <h5 class="form-section-title"><i class="bi bi-building-fill"></i> Hotel Preferences</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Hotel Star Category <span class="text-danger">*</span></label>
+                            {{ form.hotel_star_preference|add_class:"form-select" }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Hotel Budget <span class="text-danger">*</span></label>
+                            {{ form.hotel_budget|add_class:"form-select" }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 4: Food -->
+                <div class="form-section reveal" id="section-food">
+                    <h5 class="form-section-title"><i class="bi bi-cup-straw-fill"></i> Food Preferences</h5>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Food Type <span class="text-danger">*</span></label>
+                            {{ form.food_preference|add_class:"form-select" }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Restaurant Budget <span class="text-danger">*</span></label>
+                            {{ form.restaurant_budget|add_class:"form-select" }}
+                        </div>
+                    </div>
+                    <label class="form-label fw-semibold mt-3">Cuisine Preferences</label>
+                    <div class="interest-grid">
+                        {% for cuisine in form.cuisine_preference %}
+                        <label class="interest-pill">
+                            {{ cuisine.tag }} {{ cuisine.choice_label }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Section 5: Transport -->
+                <div class="form-section reveal" id="section-transport">
+                    <h5 class="form-section-title"><i class="bi bi-train-front-fill"></i> Transportation</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">How would you like to travel? <span class="text-danger">*</span></label>
+                            {{ form.transport_preference|add_class:"form-select" }}
+                        </div>
+                    </div>
+
+                    <div id="car-fields" style="display:none;">
+                        <div class="mt-3 p-3 rounded-3" style="background:var(--st-green-soft); border:1px solid var(--st-border);">
+                            <h6 class="fw-bold"><i class="bi bi-car-front"></i> Personal Car Details</h6>
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label">Fuel Type</label>
+                                    {{ form.fuel_type|add_class:"form-select" }}
+                                </div>
+                                <div class="col-md-3" id="mileage-field">
+                                    <label class="form-label">Vehicle Mileage (km/l)</label>
+                                    {{ form.mileage|add_class:"form-control" }}
+                                    {% if form.mileage.errors %}<div class="text-danger small">{{ form.mileage.errors|join:", " }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-3" id="fuel-price-field">
+                                    <label class="form-label">Fuel Price (₹/liter)</label>
+                                    {{ form.fuel_price|add_class:"form-control" }}
+                                    {% if form.fuel_price.errors %}<div class="text-danger small">{{ form.fuel_price.errors|join:", " }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-3" id="ev-efficiency-field" style="display:none;">
+                                    <label class="form-label">EV Efficiency (km/kWh)</label>
+                                    {{ form.ev_efficiency|add_class:"form-control" }}
+                                </div>
+                                <div class="col-md-3" id="ev-cost-field" style="display:none;">
+                                    <label class="form-label">Electricity Cost (₹/kWh)</label>
+                                    {{ form.ev_cost|add_class:"form-control" }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4 reveal">
+                    <button type="submit" class="st-btn st-btn-green st-btn-lg">
+                        <i class="bi bi-stars"></i> Get Recommendations
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const transportSelect = document.getElementById('transport-select');
+const carFields = document.getElementById('car-fields');
+const fuelTypeSelect = document.querySelector('#car-fields select[name="fuel_type"]');
+const mileageField = document.getElementById('mileage-field');
+const fuelPriceField = document.getElementById('fuel-price-field');
+const evEfficiencyField = document.getElementById('ev-efficiency-field');
+const evCostField = document.getElementById('ev-cost-field');
+
+function toggleCarFields() {
+    if (transportSelect && transportSelect.value === 'car') {
+        carFields.style.display = 'block';
+    } else if (carFields) {
+        carFields.style.display = 'none';
+    }
+}
+
+function toggleFuelFields() {
+    if (!fuelTypeSelect) return;
+    if (fuelTypeSelect.value === 'electric') {
+        mileageField.style.display = 'none';
+        fuelPriceField.style.display = 'none';
+        evEfficiencyField.style.display = 'block';
+        evCostField.style.display = 'block';
+    } else {
+        mileageField.style.display = 'block';
+        fuelPriceField.style.display = 'block';
+        evEfficiencyField.style.display = 'none';
+        evCostField.style.display = 'none';
+    }
+}
+
+if (transportSelect) transportSelect.addEventListener('change', toggleCarFields);
+if (fuelTypeSelect) fuelTypeSelect.addEventListener('change', toggleFuelFields);
+
+document.querySelectorAll('.interest-pill input').forEach(input => {
+    const updateStyle = () => input.parentElement.classList.toggle('active', input.checked);
+    input.addEventListener('change', updateStyle);
+    updateStyle();
+});
+
+toggleCarFields();
+toggleFuelFields();
+
+// Prevent selecting past dates
+const travelDateInput = document.querySelector('input[name="travel_date"]');
+if (travelDateInput) {
+    const todayStr = new Date().toISOString().split('T')[0];
+    travelDateInput.setAttribute('min', todayStr);
+}
+
+// Highlight progress steps on scroll
+const sections = ['section-destination','section-interests','section-hotel','section-food','section-transport'];
+const steps = document.querySelectorAll('.plan-progress-step');
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const idx = sections.indexOf(entry.target.id);
+            steps.forEach((s, i) => s.classList.toggle('active', i === idx));
+        }
+    });
+}, { threshold: 0.3 });
+sections.forEach(id => { const el = document.getElementById(id); if (el) observer.observe(el); });
+</script>
+{% endblock %}

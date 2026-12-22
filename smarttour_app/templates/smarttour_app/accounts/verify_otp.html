@@ -1,0 +1,55 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static %}
+{% block title %}Verify OTP - SmartTour{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-visual d-none d-lg-flex">
+        <div class="auth-visual-bg" style="background-image: url('{% static 'smarttour_app/images/auth-bg.jpg' %}');"></div>
+        <div class="auth-visual-overlay"></div>
+        <div class="auth-visual-content">
+            <h2>Verify Your Identity</h2>
+            <p class="mb-0 opacity-75">Enter the 6-digit numeric verification code sent directly to your Gmail inbox.</p>
+        </div>
+    </div>
+    <div class="auth-panel">
+        <div class="auth-card">
+            <div class="mb-4">
+                <span class="section-eyebrow">Step 2 of 3</span>
+                <h2>Enter 6-Digit OTP</h2>
+                <p class="text-muted mb-0">We sent an OTP to <strong class="text-dark">{{ email }}</strong>. It expires in <strong>5 minutes</strong>.</p>
+            </div>
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} rounded-3 mb-3">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            <form method="post" id="verify-otp-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger rounded-3">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Enter 6-Digit OTP</label>
+                    {{ form.otp }}
+                    <div class="form-text small text-center mt-2">Enter the 6 numbers from your email</div>
+                    {% if form.otp.errors %}<div class="text-danger small mt-1 text-center">{{ form.otp.errors|join:", " }}</div>{% endif %}
+                </div>
+                <button type="submit" class="st-btn st-btn-green w-100">Verify OTP</button>
+            </form>
+            <div class="d-flex justify-content-between align-items-center mt-4 text-muted small">
+                <span>Didn't get the code?</span>
+                <a href="{% url 'resend_otp' %}" class="fw-semibold text-decoration-none" style="color:var(--st-green);">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Resend OTP
+                </a>
+            </div>
+            <hr class="my-3 opacity-25">
+            <p class="text-center mb-0 text-muted small">
+                <a href="{% url 'login' %}" class="fw-semibold" style="color:var(--st-green);">Return to Login</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

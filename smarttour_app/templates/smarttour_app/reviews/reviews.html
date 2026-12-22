@@ -1,0 +1,42 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static %}
+{% block title %}Reviews - SmartTour{% endblock %}
+
+{% block content %}
+<section class="page-hero" style="background: var(--st-green-deep);">
+    <div class="st-container">
+        <h1 class="page-hero-title">My Reviews</h1>
+        <p class="page-hero-subtitle">Your feedback on trips and attractions you've explored.</p>
+    </div>
+</section>
+
+<div class="st-container" style="padding: 3rem 1.25rem 5rem;">
+    <div class="row g-4">
+        {% for review in reviews %}
+        <div class="col-md-6 col-lg-4">
+            <div class="review-card p-4 h-100 reveal">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h6 class="fw-bold mb-1" style="font-family:'Playfair Display',serif;">
+                            {% if review.trip %}{{ review.trip.title }}{% else %}Trip Review{% endif %}
+                        </h6>
+                        <div class="review-stars">{{ review.get_star_display }}</div>
+                    </div>
+                    <span class="review-rating-badge">{{ review.rating }}/5</span>
+                </div>
+                {% if review.comment %}
+                <p class="mb-3" style="font-size:0.9rem; line-height:1.7; color:var(--st-text);">{{ review.comment|truncatewords:25 }}</p>
+                {% endif %}
+                <p class="text-muted small mb-0"><i class="bi bi-calendar3"></i> {{ review.created_at|date:"M d, Y" }}</p>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 empty-state">
+            <i class="bi bi-star d-block"></i>
+            <p class="text-muted mt-3">You haven't written any reviews yet.</p>
+            <a href="{% url 'my_trips' %}" class="st-btn st-btn-outline-green mt-2">View My Trips to Review</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

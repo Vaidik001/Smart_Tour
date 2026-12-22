@@ -1,0 +1,86 @@
+{% load static %}
+<!-- Floating FAQ Chat Assistant -->
+<div id="st-chatbot-root" class="st-chatbot-root">
+    <!-- Floating Launcher Button -->
+    <button type="button"
+            id="st-chatbot-launcher"
+            class="st-chatbot-launcher"
+            aria-label="Open SmartTour Assistant"
+            title="SmartTour Assistant">
+        <i class="bi bi-chat-dots-fill st-chat-icon-open"></i>
+        <i class="bi bi-x-lg st-chat-icon-close d-none"></i>
+    </button>
+
+    <!-- Chat Panel -->
+    <div id="st-chatbot-panel"
+         class="st-chatbot-panel"
+         role="dialog"
+         aria-labelledby="st-chatbot-title"
+         aria-hidden="true">
+        <!-- Header -->
+        <div class="st-chatbot-header">
+            <div class="d-flex align-items-center gap-2">
+                <div class="st-chatbot-avatar">
+                    <i class="bi bi-compass-fill"></i>
+                </div>
+                <div>
+                    <h3 id="st-chatbot-title" class="st-chatbot-title">SmartTour Assistant</h3>
+                    <div class="st-chatbot-subtitle">
+                        <span class="st-online-dot"></span>
+                        <span>FAQ Assistant</span>
+                    </div>
+                </div>
+            </div>
+            <button type="button"
+                    id="st-chatbot-close"
+                    class="st-chatbot-close-btn"
+                    aria-label="Close assistant">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div id="st-chatbot-body" class="st-chatbot-body">
+            <!-- Question List View -->
+            <div id="st-chatbot-view-questions" class="st-chatbot-view">
+                <div class="st-chat-msg st-msg-bot">
+                    <div class="st-msg-sender">SmartTour Assistant</div>
+                    <div class="st-msg-bubble">
+                        Hi! How can I help you today? Please choose a topic below to view the answer:
+                    </div>
+                </div>
+
+                <div id="st-chatbot-questions-container" class="st-chatbot-questions-list mt-2">
+                    <div class="text-center py-3 text-muted small">
+                        <div class="spinner-border spinner-border-sm text-success me-1" role="status"></div>
+                        Loading questions...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Answer Display View -->
+            <div id="st-chatbot-view-answer" class="st-chatbot-view d-none">
+                <div class="st-chat-msg st-msg-user">
+                    <div class="st-msg-sender">You</div>
+                    <div id="st-chatbot-user-question" class="st-msg-bubble"></div>
+                </div>
+
+                <div class="st-chat-msg st-msg-bot">
+                    <div class="st-msg-sender">SmartTour Assistant</div>
+                    <div id="st-chatbot-bot-answer" class="st-msg-bubble"></div>
+                </div>
+
+                <div class="mt-2">
+                    <button type="button" id="st-chatbot-back-btn" class="st-chatbot-back-btn">
+                        <i class="bi bi-arrow-left"></i> Back to questions
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="st-chatbot-footer">
+            <i class="bi bi-shield-check me-1"></i> SmartTour Quick Help
+        </div>
+    </div>
+</div>

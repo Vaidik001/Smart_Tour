@@ -1,0 +1,20 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static %}
+{% block title %}Delete Trip - SmartTour{% endblock %}
+
+{% block content %}
+<div class="st-container" style="padding: 5rem 1.25rem; padding-top: calc(var(--st-nav-height) + 3rem);">
+    <div class="auth-card mx-auto reveal" style="max-width:480px;">
+        <div class="text-center mb-4">
+            <div class="feature-icon mx-auto" style="background:#fde8e8; color:#c0392b;"><i class="bi bi-exclamation-triangle"></i></div>
+            <h3 style="font-family:'Playfair Display',serif;">Delete Trip?</h3>
+            <p class="text-muted">Are you sure you want to delete "<strong>{{ trip.title }}</strong>"? This cannot be undone.</p>
+        </div>
+        <form method="post" class="d-flex gap-2">
+            {% csrf_token %}
+            <button type="submit" class="st-btn flex-grow-1" style="background:#c0392b; color:#fff;">Yes, Delete</button>
+            <a href="{% url 'my_trips' %}" class="st-btn st-btn-outline-green flex-grow-1">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

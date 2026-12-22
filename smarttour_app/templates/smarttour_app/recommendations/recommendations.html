@@ -1,0 +1,202 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static %}
+{% block title %}Recommendations - SmartTour{% endblock %}
+
+{% block content %}
+<div class="st-container" style="padding: 3rem 1.25rem 5rem; padding-top: calc(var(--st-nav-height) + 2rem);">
+    <!-- Journey Header -->
+    <div class="journey-header mb-4 reveal">
+        <span class="hero-eyebrow" style="opacity:1; animation:none;">Your Personalized Journey</span>
+        <h2>Travel Recommendations</h2>
+        <p class="mb-0" style="opacity:0.85;">Based on your preferences, here's your curated travel plan.</p>
+    </div>
+
+    <!-- Preference Summary -->
+    <div class="pref-summary rounded-4 p-3 p-md-4 mb-4 reveal">
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <span class="pref-chip"><i class="bi bi-calendar3"></i> {{ prefs.days }} days</span>
+            <span class="pref-chip"><i class="bi bi-people"></i> {{ prefs.travelers }} travelers</span>
+            <span class="pref-chip"><i class="bi bi-cash"></i> ₹{{ prefs.budget|floatformat:0 }}</span>
+            <span class="pref-chip"><i class="bi bi-person-badge"></i> {{ prefs.travel_type|title }}</span>
+        </div>
+    </div>
+
+    {% if top_dest %}
+    <!-- Primary Action: Generate Complete Trip -->
+    <div class="text-center mb-4 d-grid d-sm-flex flex-sm-column align-items-sm-center gap-2">
+        <a href="{% url 'generate_trip' %}" class="st-btn st-btn-green st-btn-lg">
+            <i class="bi bi-magic"></i> Generate My Complete Trip
+        </a>
+        <p class="mb-0 small text-muted"><i class="bi bi-info-circle"></i> Generate your complete trip to see budget breakdown and day-wise itinerary.</p>
+    </div>
+    {% endif %}
+
+    <!-- Recommended Destinations -->
+    <section class="rec-section reveal">
+        <div class="rec-section-header">
+            <div class="rec-section-icon"><i class="bi bi-geo-alt-fill"></i></div>
+            <h4>Recommended Destinations</h4>
+        </div>
+        <div class="st-listing-grid">
+            {% for dest, score, match in dest_results %}
+            <article class="listing-card">
+                <div class="listing-card-img">
+                    <span class="match-badge">{{ match }}% Match</span>
+                    <img src="{{ dest.get_image_url }}" alt="{{ dest.name }}">
+                </div>
+                <div class="listing-card-body">
+                    <h3 class="listing-card-title">{{ dest.name }}</h3>
+                    <p class="listing-card-location"><i class="bi bi-star-fill text-warning"></i> {{ dest.rating }} · {{ dest.state }}</p>
+                    <p class="listing-card-info">{{ dest.description|truncatewords:14 }}</p>
+                    <div class="listing-card-footer">
+                        <div class="listing-card-price">₹{{ dest.approximate_budget|floatformat:0 }}</div>
+                        <a href="{% url 'destination_detail' dest.slug %}" class="st-btn st-btn-outline-green st-btn-sm">Details</a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% if not dest_results %}
+        <div class="empty-state">
+            <i class="bi bi-geo-alt d-block"></i>
+            <p class="text-muted mt-3">No matching recommendations found.</p>
+            <p class="text-muted small">Try changing your budget or preferences.</p>
+            <a href="{% url 'plan_trip' %}" class="st-btn st-btn-outline-green mt-2">Update Preferences</a>
+        </div>
+        {% endif %}
+    </section>
+
+    {% if top_dest %}
+    <!-- Tabs: Attractions, Hotels, Restaurants, Transport -->
+    <section class="rec-section reveal">
+        <div class="rec-section-header">
+            <div class="rec-section-icon"><i class="bi bi-map"></i></div>
+            <h4>Explore {{ top_dest.name }}</h4>
+        </div>
+
+        <ul class="nav nav-pills recommendation-tabs mb-4" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#places"><i class="bi bi-map"></i> Attractions</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#hotels"><i class="bi bi-building"></i> Hotels</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#restaurants"><i class="bi bi-cup-straw"></i> Restaurants</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#transport"><i class="bi bi-train-front"></i> Transportation</button></li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="places">
+                <div class="st-listing-grid">
+                    {% for place, score, match in place_results %}
+                    <article class="listing-card">
+                        <div class="listing-card-img">
+                            <span class="match-badge">{{ match }}% Match</span>
+                            <img src="{{ place.get_image_url }}" alt="{{ place.name }}">
+                        </div>
+                        <div class="listing-card-body">
+                            <h3 class="listing-card-title">{{ place.name }}</h3>
+                            <p class="listing-card-info"><i class="bi {{ place.get_category_icon }}"></i> {{ place.get_category_display }} · <i class="bi bi-star-fill text-warning"></i> {{ place.rating }}</p>
+                            <p class="listing-card-info">{{ place.description|truncatewords:10 }}</p>
+                            <div class="listing-card-actions">
+                                <a href="{% url 'place_detail' place.slug %}" class="st-btn st-btn-outline-green st-btn-sm">Details</a>
+                                <a href="{{ place.get_maps_url }}" target="_blank" class="st-btn st-btn-green st-btn-sm"><i class="bi bi-map"></i></a>
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% if not place_results %}<div class="empty-state"><p class="text-muted">No attractions found for this destination.</p></div>{% endif %}
+            </div>
+
+            <div class="tab-pane fade" id="hotels">
+                <div class="rec-section-header mt-2 mb-3" style="border:none; padding:0;">
+                    <div class="rec-section-icon"><i class="bi bi-building"></i></div>
+                    <h4 style="font-size:1.1rem;">Recommended Hotels</h4>
+                </div>
+                <div class="st-listing-grid">
+                    {% for hotel, score, match in hotel_results %}
+                    <article class="listing-card">
+                        <div class="listing-card-img">
+                            <span class="match-badge">{{ match }}% Match</span>
+                            <img src="{{ hotel.get_image_url }}" alt="{{ hotel.name }}">
+                        </div>
+                        <div class="listing-card-body">
+                            <h3 class="listing-card-title">{{ hotel.name }}</h3>
+                            <p class="listing-card-stars">{{ hotel.get_stars_display }}</p>
+                            <p class="listing-card-info"><i class="bi bi-star-fill text-warning"></i> {{ hotel.rating }} · ₹{{ hotel.price_per_night|floatformat:0 }}/night</p>
+                            <p class="listing-card-info">{{ hotel.amenities|truncatewords:8 }}</p>
+                            <div class="listing-card-actions">
+                                <a href="{% url 'hotel_detail' hotel.pk %}" class="st-btn st-btn-outline-green st-btn-sm">Details</a>
+                                {% if hotel.booking_url %}
+                                <a href="{{ hotel.booking_url }}" target="_blank" class="st-btn st-btn-primary st-btn-sm">Book <i class="bi bi-box-arrow-up-right"></i></a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% if not hotel_results %}<div class="empty-state"><p class="text-muted">No hotels found for this destination.</p></div>{% endif %}
+            </div>
+
+            <div class="tab-pane fade" id="restaurants">
+                <div class="rec-section-header mt-2 mb-3" style="border:none; padding:0;">
+                    <div class="rec-section-icon"><i class="bi bi-cup-straw"></i></div>
+                    <h4 style="font-size:1.1rem;">Recommended Restaurants</h4>
+                </div>
+                <div class="st-listing-grid">
+                    {% for rest, score, match in restaurant_results %}
+                    <article class="listing-card">
+                        <div class="listing-card-img">
+                            <span class="match-badge">{{ match }}% Match</span>
+                            <img src="{{ rest.get_image_url }}" alt="{{ rest.name }}">
+                        </div>
+                        <div class="listing-card-body">
+                            <h3 class="listing-card-title">{{ rest.name }}</h3>
+                            <p class="listing-card-info"><i class="bi bi-tag"></i> {{ rest.cuisine }} · {{ rest.get_food_type_display }}</p>
+                            <p class="listing-card-info"><i class="bi bi-star-fill text-warning"></i> {{ rest.rating }} · {{ rest.get_price_range_display }}</p>
+                            <div class="listing-card-actions">
+                                <a href="{% url 'restaurant_detail' rest.pk %}" class="st-btn st-btn-outline-green st-btn-sm">Details</a>
+                                <a href="{{ rest.get_maps_url }}" target="_blank" class="st-btn st-btn-green st-btn-sm"><i class="bi bi-map"></i></a>
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% if not restaurant_results %}<div class="empty-state"><p class="text-muted">No restaurants found.</p></div>{% endif %}
+            </div>
+
+            <div class="tab-pane fade" id="transport">
+                <div class="rec-section-header mt-2 mb-3" style="border:none; padding:0;">
+                    <div class="rec-section-icon"><i class="bi bi-train-front"></i></div>
+                    <h4 style="font-size:1.1rem;">Transportation Options</h4>
+                </div>
+                <div class="row g-3">
+                    {% for transport, score, reason, total_cost in transport_results %}
+                    <div class="col-md-6">
+                        <div class="transport-card p-4">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="d-flex gap-3">
+                                    <div class="transport-card-icon">
+                                        <i class="bi bi-{% if transport.transport_type == 'train' %}train-front{% elif transport.transport_type == 'bus' %}bus-front{% elif transport.transport_type == 'flight' %}airplane{% elif transport.transport_type == 'car' %}car-front{% else %}geo-alt{% endif %}"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">{{ transport.get_transport_type_display }}</h6>
+                                        <p class="text-muted small mb-1">{% if transport.transport_type == 'car' %}₹{{ total_cost|floatformat:0 }} estimated total{% else %}₹{{ total_cost|floatformat:0 }} for {{ prefs.travelers }} travelers{% endif %} · {{ transport.approximate_duration }}{% if transport.distance_km %} · {{ transport.distance_km|floatformat:0 }} km{% endif %}</p>
+                                        <p class="small mb-0 text-success">{{ reason }}</p>
+                                    </div>
+                                </div>
+                                {% if forloop.first %}
+                                <span class="badge rounded-pill" style="background:var(--st-green);">{% if prefs.transport_preference == 'suggest' %}Recommended{% else %}Selected{% endif %}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        <div class="empty-state"><p class="text-muted">No transportation options found for this route.</p></div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

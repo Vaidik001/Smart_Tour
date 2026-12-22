@@ -1,0 +1,49 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static %}
+{% block title %}Destinations - SmartTour{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="page-hero-bg" style="background-image:url('/media/destinations/WhatsApp_Image_2026-08-29_at_11.19.58_PM.jpeg');"></div>
+    <div class="st-container">
+        <h1 class="page-hero-title">Explore Destinations</h1>
+        <p class="page-hero-subtitle">Discover incredible places across India — from ancient heritage sites to pristine natural wonders.</p>
+    </div>
+</section>
+
+<div class="st-container" style="padding: 3rem 1.25rem 5rem;">
+    <form method="get" class="st-search-bar reveal">
+        <input type="text" name="q" class="form-control" placeholder="Search destinations by name or state..." value="{{ request.GET.q }}">
+        <button type="submit" class="st-btn st-btn-green"><i class="bi bi-search"></i></button>
+    </form>
+
+    <div class="row g-4">
+        {% for dest in destinations %}
+        <div class="col-md-6 col-lg-4">
+            <a href="{% url 'destination_detail' dest.slug %}" class="dest-card reveal">
+                <div class="dest-card-img">
+                    <img src="{{ dest.get_image_url }}" alt="{{ dest.name }}">
+                    <div class="dest-card-overlay"></div>
+                    <span class="dest-card-rating"><i class="bi bi-star-fill"></i> {{ dest.rating }}</span>
+                </div>
+                <div class="dest-card-body">
+                    <h3 class="dest-card-name">{{ dest.name }}</h3>
+                    <p class="dest-card-location"><i class="bi bi-geo-alt"></i> {{ dest.state }}</p>
+                    <p class="small text-muted mb-0">{{ dest.description|truncatewords:14 }}</p>
+                    <div class="dest-card-meta">
+                        <span><i class="bi bi-calendar3"></i> {{ dest.best_time }}</span>
+                        <span class="dest-card-price">From ₹{{ dest.approximate_budget|floatformat:0 }}</span>
+                    </div>
+                    <span class="dest-card-action">Explore destination <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+        </div>
+        {% empty %}
+        <div class="col-12 empty-state">
+            <i class="bi bi-geo-alt d-block"></i>
+            <p class="text-muted mt-3">No destinations found{% if request.GET.q %} for "{{ request.GET.q }}"{% endif %}.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

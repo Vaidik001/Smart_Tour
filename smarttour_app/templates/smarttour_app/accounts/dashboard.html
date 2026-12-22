@@ -1,0 +1,111 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static %}
+{% block title %}Dashboard - SmartTour{% endblock %}
+
+{% block content %}
+<div class="st-container" style="padding: 3rem 1.25rem 5rem; padding-top: calc(var(--st-nav-height) + 2rem);">
+    <div class="dashboard-welcome p-4 p-lg-5 mb-4 text-white reveal">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <span class="hero-eyebrow" style="opacity:1; animation:none; color:var(--st-gold-light);">Dashboard</span>
+                <h2 class="fw-bold mb-1" style="font-family:'Playfair Display',serif; color:#fff;">Welcome, {{ user.first_name|default:user.username }}</h2>
+                <p class="mb-0 opacity-75">Ready to plan your next adventure?</p>
+            </div>
+            <a href="{% url 'plan_trip' %}" class="st-btn st-btn-primary st-btn-lg">
+                <i class="bi bi-plus-circle"></i> Plan a New Trip
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card text-center reveal">
+                <div class="stat-icon"><i class="bi bi-suitcase-lg"></i></div>
+                <h3 class="counter fw-bold" data-target="{{ total_trips }}" style="font-family:'Playfair Display',serif;">0</h3>
+                <p class="text-muted mb-0 small">My Trips</p>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card text-center reveal">
+                <div class="stat-icon"><i class="bi bi-star"></i></div>
+                <h3 class="counter fw-bold" data-target="{{ total_reviews }}" style="font-family:'Playfair Display',serif;">0</h3>
+                <p class="text-muted mb-0 small">Reviews</p>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card text-center reveal">
+                <div class="stat-icon"><i class="bi bi-geo-alt"></i></div>
+                <h3 class="fw-bold" style="font-family:'Playfair Display',serif;">Explore</h3>
+                <p class="text-muted mb-0 small"><a href="{% url 'destination_list' %}" class="text-decoration-none" style="color:var(--st-green);">Destinations</a></p>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card text-center reveal">
+                <div class="stat-icon"><i class="bi bi-person-circle"></i></div>
+                <h3 class="fw-bold" style="font-family:'Playfair Display',serif;">Profile</h3>
+                <p class="text-muted mb-0 small"><a href="{% url 'profile' %}" class="text-decoration-none" style="color:var(--st-green);">View</a></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="sidebar-card reveal" style="padding:0; overflow:hidden;">
+                <div class="d-flex justify-content-between align-items-center p-4 border-bottom">
+                    <h5 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;">Recent Trips</h5>
+                    <a href="{% url 'my_trips' %}" class="st-btn st-btn-outline-green st-btn-sm">View All</a>
+                </div>
+                <div class="p-4">
+                    {% if user_trips %}
+                        {% for trip in user_trips %}
+                        <div class="trip-row d-flex justify-content-between align-items-center p-3 mb-2">
+                            <div>
+                                <h6 class="mb-1 fw-semibold">{{ trip.title }}</h6>
+                                <span class="text-muted small">{{ trip.days }} days · {{ trip.travelers }} travelers · ₹{{ trip.estimated_cost|floatformat:0 }}</span>
+                                {% if trip.is_over_budget %}
+                                <span class="badge bg-danger ms-2">Over Budget</span>
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'trip_detail' trip.pk %}" class="st-btn st-btn-outline-green st-btn-sm">View</a>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-suitcase-lg fs-1 text-muted opacity-50"></i>
+                        <p class="text-muted mt-2">You haven't planned any trips yet.</p>
+                        <a href="{% url 'plan_trip' %}" class="st-btn st-btn-green"><i class="bi bi-plus-circle"></i> Plan My First Trip</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="sidebar-card text-center reveal">
+                <div class="feature-icon mx-auto"><i class="bi bi-lightbulb"></i></div>
+                <h5 style="font-family:'Playfair Display',serif;">Quick Actions</h5>
+                <div class="d-grid gap-2 mt-3">
+                    <a href="{% url 'plan_trip' %}" class="st-btn st-btn-green"><i class="bi bi-map"></i> Plan New Trip</a>
+                    <a href="{% url 'destination_list' %}" class="st-btn st-btn-outline-green"><i class="bi bi-geo-alt"></i> Browse Destinations</a>
+                    <a href="{% url 'hotel_list' %}" class="st-btn st-btn-outline-green"><i class="bi bi-building"></i> Find Hotels</a>
+                    <a href="{% url 'restaurant_list' %}" class="st-btn st-btn-outline-green"><i class="bi bi-cup-straw"></i> Find Restaurants</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.counter').forEach(el => {
+    const target = parseInt(el.dataset.target) || 0;
+    let current = 0;
+    const step = Math.max(1, Math.ceil(target / 30));
+    const timer = setInterval(() => {
+        current += step;
+        if (current >= target) { current = target; clearInterval(timer); }
+        el.textContent = current;
+    }, 40);
+});
+</script>
+{% endblock %}

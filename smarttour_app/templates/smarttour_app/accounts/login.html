@@ -1,0 +1,51 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static %}
+{% block title %}Login - SmartTour{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-visual d-none d-lg-flex">
+        <div class="auth-visual-bg" style="background-image: url('{% static 'smarttour_app/images/auth-bg.jpg' %}');"></div>
+        <div class="auth-visual-overlay"></div>
+        <div class="auth-visual-content">
+            <h2>Welcome Back, Traveler</h2>
+            <p class="mb-0 opacity-75">Continue planning your adventures across India's most beautiful destinations.</p>
+        </div>
+    </div>
+    <div class="auth-panel">
+        <div class="auth-card">
+            <div class="mb-4">
+                <span class="section-eyebrow">Sign in</span>
+                <h2>Welcome Back</h2>
+                <p class="text-muted mb-0">Login to continue your journey</p>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger rounded-3">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Username or Email</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors }}</div>{% endif %}
+                </div>
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label fw-semibold mb-0">Password</label>
+                        <a href="{% url 'password_reset' %}" class="small fw-semibold text-decoration-none" style="color:var(--st-green);">Forgot Password?</a>
+                    </div>
+                    <div class="password-field-wrapper">
+                        {{ form.password }}
+                        <button type="button" class="password-toggle-btn" aria-label="Show password" aria-pressed="false" title="Show password">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors }}</div>{% endif %}
+                </div>
+                <button type="submit" class="st-btn st-btn-green w-100">Login</button>
+            </form>
+            <p class="text-center mt-4 mb-0 text-muted">Don't have an account? <a href="{% url 'register' %}" class="fw-semibold" style="color:var(--st-green);">Register</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static %}
+{% block title %}{{ hotel.name }} - SmartTour{% endblock %}
+
+{% block content %}
+<div class="st-container" style="padding: 3rem 1.25rem 5rem; padding-top: calc(var(--st-nav-height) + 2rem);">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="detail-hero reveal">
+                <img src="{{ hotel.get_image_url }}" alt="{{ hotel.name }}">
+                <div class="detail-hero-overlay">
+                    <span class="hero-eyebrow" style="opacity:1; animation:none;">{{ hotel.destination.name }}</span>
+                    <h1>{{ hotel.name }}</h1>
+                    <p class="mb-0"><i class="bi bi-star-fill text-warning"></i> {{ hotel.rating }}/5 · {{ hotel.get_stars_display }} ({{ hotel.star_rating }} Star)</p>
+                </div>
+            </div>
+
+            <div class="reveal">
+                <p style="font-size:1.05rem; line-height:1.8;">{{ hotel.description|default:"A comfortable stay option for your trip." }}</p>
+
+                <div class="row g-3 mt-2">
+                    <div class="col-md-6">
+                        <div class="info-box">
+                            <p class="mb-0 text-muted small">Price per Night</p>
+                            <p class="fw-bold mb-0">₹{{ hotel.price_per_night|floatformat:0 }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-box">
+                            <p class="mb-0 text-muted small">Star Rating</p>
+                            <p class="fw-bold mb-0">{{ hotel.star_rating }} Star</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-box">
+                            <p class="mb-0 text-muted small">Price Category</p>
+                            <p class="fw-bold mb-0">{{ hotel.price_category|title }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-box">
+                            <p class="mb-0 text-muted small">Family Friendly</p>
+                            <p class="fw-bold mb-0">{% if hotel.family_friendly %}Yes{% else %}No{% endif %}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <h6>Amenities</h6>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        {% for amenity in hotel.get_amenities_list %}
+                        <span class="badge bg-light text-dark border"><i class="bi bi-check2"></i> {{ amenity }}</span>
+                        {% empty %}
+                        <span class="text-muted small">Standard amenities</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    {% if hotel.booking_url %}
+                    <a href="{{ hotel.booking_url }}" target="_blank" class="st-btn st-btn-primary"><i class="bi bi-box-arrow-up-right"></i> Check Availability</a>
+                    {% endif %}
+                    <a href="{{ hotel.get_maps_url }}" target="_blank" class="st-btn st-btn-green"><i class="bi bi-map"></i> Open in Maps</a>
+                    <a href="{% url 'hotel_list' %}?destination={{ hotel.destination.slug }}" class="st-btn st-btn-outline-green"><i class="bi bi-arrow-left"></i> More in {{ hotel.destination.name }}</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="sidebar-card reveal">
+                <h6><i class="bi bi-geo-alt me-2"></i>Location</h6>
+                <p class="mb-2"><strong>{{ hotel.destination.name }}</strong>, {{ hotel.destination.state }}</p>
+                <a href="{% url 'destination_detail' hotel.destination.slug %}" class="st-btn st-btn-outline-green w-100 st-btn-sm">View Destination</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

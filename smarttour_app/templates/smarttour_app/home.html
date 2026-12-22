@@ -1,0 +1,272 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static %}
+{% block title %}SmartTour - Discover. Plan. Explore.{% endblock %}
+
+{% block content %}
+<!-- Cinematic Hero -->
+<section class="hero-section">
+    <div class="hero-bg" style="background-image: url('{% static 'smarttour_app/images/hero-home.jpg' %}');"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+
+        <h1 class="hero-title fade-in-up">Explore India.<br><span>Plan Better. Travel Smarter.</span></h1>
+        <p class="hero-subtitle fade-in-up delay-1">Discover incredible destinations, find the perfect stay, savor local cuisine, and craft your personalized journey — all in one place.</p>
+        <div class="hero-buttons fade-in-up delay-2">
+            <a href="{% url 'plan_trip' %}" class="st-btn st-btn-primary st-btn-lg">
+                <i class="bi bi-map"></i> Plan My Trip
+            </a>
+            <a href="{% url 'destination_list' %}" class="st-btn st-btn-outline-light st-btn-lg">
+                <i class="bi bi-geo-alt"></i> Explore Destinations
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Destinations -->
+<section class="st-section st-section-cream">
+    <div class="st-container">
+        <div class="section-header center reveal">
+            <span class="section-eyebrow">Where to go</span>
+            <h2 class="section-title">Featured Destinations</h2>
+            <p class="section-desc">Handpicked places across India — from royal palaces to misty mountains and sun-kissed beaches.</p>
+        </div>
+
+        <div class="row g-4">
+            {% for dest in featured_destinations %}
+            <div class="col-md-6 col-lg-4 {% if forloop.first %}col-lg-8{% endif %}">
+                <a href="{% url 'destination_detail' dest.slug %}" class="dest-card {% if forloop.first %}dest-card-featured{% endif %} reveal">
+                    <div class="dest-card-img">
+                        <img src="{{ dest.get_image_url }}" alt="{{ dest.name }}">
+                        <div class="dest-card-overlay"></div>
+                        <span class="dest-card-rating"><i class="bi bi-star-fill"></i> {{ dest.rating }}</span>
+                        {% if forloop.first %}
+                        <div class="dest-card-body overlay-style">
+                            <h3 class="dest-card-name">{{ dest.name }}</h3>
+                            <p class="dest-card-location"><i class="bi bi-geo-alt"></i> {{ dest.state }}</p>
+                            <span class="dest-card-action" style="color: var(--st-gold-light);">Explore destination <i class="bi bi-arrow-right"></i></span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if not forloop.first %}
+                    <div class="dest-card-body">
+                        <h3 class="dest-card-name">{{ dest.name }}</h3>
+                        <p class="dest-card-location"><i class="bi bi-geo-alt"></i> {{ dest.state }}</p>
+                        <p class="small text-muted mb-0">{{ dest.description|truncatewords:12 }}</p>
+                        <div class="dest-card-meta">
+                            <span><i class="bi bi-calendar3"></i> {{ dest.best_time }}</span>
+                            <span class="dest-card-price">From ₹{{ dest.approximate_budget|floatformat:0 }}</span>
+                        </div>
+                        <span class="dest-card-action">Explore <i class="bi bi-arrow-right"></i></span>
+                    </div>
+                    {% endif %}
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-4 reveal">
+            <a href="{% url 'destination_list' %}" class="st-btn st-btn-outline-green">View All Destinations <i class="bi bi-arrow-right"></i></a>
+        </div>
+    </div>
+</section>
+
+<!-- Travel Experiences -->
+<section class="st-section st-section-white">
+    <div class="st-container">
+        <div class="section-header reveal">
+            <span class="section-eyebrow">Experiences</span>
+            <h2 class="section-title">Explore Travel Experiences</h2>
+            <p class="section-desc">Every journey tells a story. Find yours among India's diverse landscapes and cultures.</p>
+        </div>
+
+        <div class="experience-grid">
+            <a href="{% url 'destination_list' %}" class="experience-card span-7 reveal">
+                <div class="experience-card-bg" style="background-image: url('/media/destinations/WhatsApp_Image_2026-08-29_at_11.20.57_PM.jpeg');"></div>
+                <div class="experience-card-overlay"></div>
+                <div class="experience-card-content">
+                    <h3>Mountain Adventures</h3>
+                    <p>Trek through the Himalayas, breathe alpine air, and discover hill stations.</p>
+                </div>
+            </a>
+            <a href="{% url 'destination_list' %}" class="experience-card span-5 reveal">
+                <div class="experience-card-bg" style="background-image: url('/media/destinations/WhatsApp_Image_2026-08-29_at_11.19.58_PM.jpeg');"></div>
+                <div class="experience-card-overlay"></div>
+                <div class="experience-card-content">
+                    <h3>Heritage &amp; Culture</h3>
+                    <p>Walk through centuries of history, palaces, and ancient temples.</p>
+                </div>
+            </a>
+            <a href="{% url 'destination_list' %}" class="experience-card span-4 reveal">
+                <div class="experience-card-bg" style="background-image: url('/media/destinations/goa-goa.jpg');"></div>
+                <div class="experience-card-overlay"></div>
+                <div class="experience-card-content">
+                    <h3>Coastal Escapes</h3>
+                    <p>Golden sands, turquoise waters, and tropical island getaways.</p>
+                </div>
+            </a>
+            <a href="{% url 'destination_list' %}" class="experience-card span-8 reveal">
+                <div class="experience-card-bg" style="background-image: url('/media/destinations/karela.png');"></div>
+                <div class="experience-card-overlay"></div>
+                <div class="experience-card-content">
+                    <h3>Backwaters &amp; Nature</h3>
+                    <p>Serene lakes, lush greenery, and wildlife sanctuaries await.</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Hotels & Restaurants Discovery -->
+<section class="st-section st-section-green-soft">
+    <div class="st-container">
+        <div class="section-header center reveal">
+            <span class="section-eyebrow">Discover</span>
+            <h2 class="section-title">Stays &amp; Local Flavors</h2>
+            <p class="section-desc">Find comfortable accommodations and authentic dining across every destination.</p>
+        </div>
+
+        <div class="discovery-strip">
+            <a href="{% url 'hotel_list' %}" class="discovery-panel reveal">
+                <div class="discovery-panel-bg" style="background-image: url('/media/hotels/WhatsApp_Image_2026-08-30_at_12.43.15_AM.jpeg');"></div>
+                <div class="discovery-panel-overlay"></div>
+                <div class="discovery-panel-content">
+                    <h3><i class="bi bi-building me-2"></i> Find Your Stay</h3>
+                    <p class="mb-2 opacity-75">Browse hotels by destination, star rating, and budget.</p>
+                    <span class="st-btn st-btn-primary st-btn-sm">Explore Hotels <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+            <a href="{% url 'restaurant_list' %}" class="discovery-panel reveal">
+                <div class="discovery-panel-bg" style="background-image: url('/media/restaurants/Thalassa.png');"></div>
+                <div class="discovery-panel-overlay"></div>
+                <div class="discovery-panel-content">
+                    <h3><i class="bi bi-cup-straw me-2"></i> Taste Local Food</h3>
+                    <p class="mb-2 opacity-75">Discover restaurants by cuisine, food type, and price range.</p>
+                    <span class="st-btn st-btn-primary st-btn-sm">Explore Restaurants <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Plan Trip CTA -->
+<section class="cta-section">
+    <div class="cta-section-bg" style="background-image: url('/media/destinations/WhatsApp_Image_2026-08-29_at_11.20.43_PM.jpeg');"></div>
+    <div class="cta-section-overlay"></div>
+    <div class="st-container reveal">
+        <h2>Ready to Plan Your Next Adventure?</h2>
+        <p>Tell us your preferences and let SmartTour craft your perfect itinerary.</p>
+        <a href="{% url 'plan_trip' %}" class="st-btn st-btn-primary st-btn-lg"><i class="bi bi-map"></i> Start Planning</a>
+    </div>
+</section>
+
+<!-- Why SmartTour -->
+<section class="st-section st-section-white">
+    <div class="st-container">
+        <div class="section-header center reveal">
+            <span class="section-eyebrow">Why SmartTour</span>
+            <h2 class="section-title">Everything You Need to Travel Smart</h2>
+            <p class="section-desc">From personalized recommendations to day-wise itineraries — your complete travel companion.</p>
+        </div>
+
+        <div class="features-bento">
+            <div class="feature-card span-2 reveal">
+                <div class="feature-icon"><i class="bi bi-stars"></i></div>
+                <h5>Personalized Recommendations</h5>
+                <p>Get destinations matched to your interests, budget, and travel style with intelligent scoring.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon"><i class="bi bi-calendar2-week"></i></div>
+                <h5>Smart Itineraries</h5>
+                <p>Auto-generate day-wise plans with time slots and travel distances.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon"><i class="bi bi-cash-coin"></i></div>
+                <h5>Budget Planning</h5>
+                <p>Know your estimated costs upfront with detailed breakdowns.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon"><i class="bi bi-building"></i></div>
+                <h5>Hotel Suggestions</h5>
+                <p>Find stays by star rating, budget, and family suitability.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon"><i class="bi bi-cup-straw"></i></div>
+                <h5>Restaurant Picks</h5>
+                <p>Discover dining by cuisine, veg/non-veg, and price range.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon"><i class="bi bi-train-front"></i></div>
+                <h5>Transport Options</h5>
+                <p>Compare train, bus, flight, and personal car costs.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="st-section st-section-cream">
+    <div class="st-container">
+        <div class="section-header center reveal">
+            <span class="section-eyebrow">Simple process</span>
+            <h2 class="section-title">How It Works</h2>
+            <p class="section-desc">Plan your perfect trip in four easy steps.</p>
+        </div>
+
+        <div class="steps-flow">
+            <div class="step-card reveal">
+                <div class="step-number">1</div>
+                <h5>Share Preferences</h5>
+                <p>Budget, interests, travel type, and food preferences.</p>
+            </div>
+            <div class="step-card reveal">
+                <div class="step-number">2</div>
+                <h5>Get Recommendations</h5>
+                <p>Matched destinations, hotels, restaurants, and transport.</p>
+            </div>
+            <div class="step-card reveal">
+                <div class="step-number">3</div>
+                <h5>Generate Your Trip</h5>
+                <p>Day-wise itinerary with budget breakdown automatically.</p>
+            </div>
+            <div class="step-card reveal">
+                <div class="step-number">4</div>
+                <h5>Explore &amp; Enjoy</h5>
+                <p>Download PDF, save trips, and share your reviews.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- More Destinations -->
+{% if all_destinations %}
+<section class="st-section st-section-white">
+    <div class="st-container">
+        <div class="section-header reveal">
+            <span class="section-eyebrow">More to explore</span>
+            <h2 class="section-title">Popular Destinations</h2>
+        </div>
+        <div class="row g-4">
+            {% for dest in all_destinations|slice:":6" %}
+            <div class="col-md-6 col-lg-4">
+                <a href="{% url 'destination_detail' dest.slug %}" class="dest-card reveal">
+                    <div class="dest-card-img">
+                        <img src="{{ dest.get_image_url }}" alt="{{ dest.name }}">
+                        <div class="dest-card-overlay"></div>
+                        <span class="dest-card-rating"><i class="bi bi-star-fill"></i> {{ dest.rating }}</span>
+                    </div>
+                    <div class="dest-card-body">
+                        <h3 class="dest-card-name">{{ dest.name }}</h3>
+                        <p class="dest-card-location"><i class="bi bi-geo-alt"></i> {{ dest.state }}</p>
+                        <div class="dest-card-meta">
+                            <span><i class="bi bi-calendar3"></i> {{ dest.best_time }}</span>
+                            <span class="dest-card-price">₹{{ dest.approximate_budget|floatformat:0 }}</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

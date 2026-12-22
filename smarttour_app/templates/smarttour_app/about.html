@@ -1,0 +1,333 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static %}
+
+{% block title %}About SmartTour - Discover. Plan. Explore.{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="page-hero">
+    <div class="page-hero-bg" style="background-image: url('{% static 'smarttour_app/images/hero-home.jpg' %}');"></div>
+    <div class="st-container text-center py-4">
+        <span class="section-eyebrow" style="color: var(--st-gold-light);">Welcome to SmartTour</span>
+        <h1 class="page-hero-title mb-3">About SmartTour</h1>
+        <p class="page-hero-subtitle mx-auto mb-3" style="font-size: 1.25rem; font-weight: 500; color: #fff;">
+            Explore India. Plan Better. Travel Smarter.
+        </p>
+        <p class="mx-auto text-white opacity-75" style="max-width: 680px; font-size: 1.02rem; line-height: 1.7;">
+            SmartTour is a smart tourism recommendation and trip planning system that helps users discover destinations, attractions, hotels, restaurants and transportation options in one place.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+            <a href="{% url 'plan_trip' %}" class="st-btn st-btn-primary">
+                <i class="bi bi-map"></i> Plan Your Trip
+            </a>
+            <a href="{% url 'destination_list' %}" class="st-btn st-btn-outline-light">
+                <i class="bi bi-geo-alt"></i> Explore Destinations
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Section: Why SmartTour -->
+<section class="st-section st-section-cream">
+    <div class="st-container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 reveal">
+                <span class="section-eyebrow">The SmartTour Advantage</span>
+                <h2 class="section-title">Why SmartTour?</h2>
+                <p class="lead text-muted mb-4" style="font-size: 1.05rem; line-height: 1.8;">
+                    SmartTour brings destination discovery, recommendations, trip planning, budget estimation and travel information together so users do not have to search different platforms separately.
+                </p>
+                <p class="text-muted mb-4" style="line-height: 1.7;">
+                    Planning a trip often involves jumping across multiple tabs—checking attractions, researching hotels, searching for authentic regional food, calculating travel costs, and struggling to build a coherent day-wise schedule. SmartTour eliminates this hassle by integrating all stages of trip preparation into a seamless, intelligent workflow.
+                </p>
+                <div class="p-3 rounded-4 mb-2" style="background: rgba(26, 92, 68, 0.06); border-left: 4px solid var(--st-green);">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="bi bi-info-circle-fill text-success"></i>
+                        <strong style="color: var(--st-green-deep);">Objective Recommendations &amp; Planning</strong>
+                    </div>
+                    <small class="text-muted">
+                        SmartTour is designed purely as an intelligent planning and decision-support companion. All costs and recommendations are computed transparently based on your personal travel preferences.
+                    </small>
+                </div>
+            </div>
+
+            <div class="col-lg-6 reveal">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="feature-card h-100 p-4">
+                            <div class="feature-icon mb-3">
+                                <i class="bi bi-collection"></i>
+                            </div>
+                            <h5 class="fw-bold mb-2">Unified Platform</h5>
+                            <p class="small text-muted mb-0">Destinations, stays, culinary highlights, and transit united under one single interface.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="feature-card h-100 p-4">
+                            <div class="feature-icon mb-3">
+                                <i class="bi bi-calculator"></i>
+                            </div>
+                            <h5 class="fw-bold mb-2">Budget Clarity</h5>
+                            <p class="small text-muted mb-0">Upfront cost estimations for lodging, dining, activities, and travel logistics.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="feature-card h-100 p-4">
+                            <div class="feature-icon mb-3">
+                                <i class="bi bi-clock-history"></i>
+                            </div>
+                            <h5 class="fw-bold mb-2">Day-Wise Schedules</h5>
+                            <p class="small text-muted mb-0">Balanced itineraries organized by visiting hours, attraction proximity, and travel duration.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="feature-card h-100 p-4">
+                            <div class="feature-icon mb-3">
+                                <i class="bi bi-sliders"></i>
+                            </div>
+                            <h5 class="fw-bold mb-2">Tailored Matches</h5>
+                            <p class="small text-muted mb-0">Customized scoring matching solo, couple, family, or friends travel types and specific food choices.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section: What SmartTour Offers -->
+<section class="st-section st-section-white">
+    <div class="st-container">
+        <div class="section-header center reveal text-center mb-5">
+            <span class="section-eyebrow">Comprehensive Capabilities</span>
+            <h2 class="section-title">What SmartTour Offers</h2>
+            <p class="section-desc mx-auto">Explore the core features designed to assist and inspire every stage of your journey.</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- 1. Discover Destinations -->
+            <div class="col-md-6 col-lg-4 reveal">
+                <div class="feature-card h-100 p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="feature-icon m-0">
+                            <i class="bi bi-compass"></i>
+                        </div>
+                        <span class="badge rounded-pill bg-light text-success border">01</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Discover Destinations</h5>
+                    <p class="text-muted flex-grow-1">
+                        Find destinations and attractions based on your travel interests. Explore diverse cultural landmarks, serene beaches, hill stations, and heritage monuments across India.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 2. Smart Recommendations -->
+            <div class="col-md-6 col-lg-4 reveal">
+                <div class="feature-card h-100 p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="feature-icon m-0">
+                            <i class="bi bi-stars"></i>
+                        </div>
+                        <span class="badge rounded-pill bg-light text-success border">02</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Smart Recommendations</h5>
+                    <p class="text-muted flex-grow-1">
+                        Get recommendations based on budget, travel preferences, interests and other selected preferences. Our multi-factor scoring engine calculates match percentages for optimal suggestions.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 3. Plan Your Trip -->
+            <div class="col-md-6 col-lg-4 reveal">
+                <div class="feature-card h-100 p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="feature-icon m-0">
+                            <i class="bi bi-calendar2-week"></i>
+                        </div>
+                        <span class="badge rounded-pill bg-light text-success border">03</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Plan Your Trip</h5>
+                    <p class="text-muted flex-grow-1">
+                        Create a personalized trip with a day-wise itinerary. SmartTour organizes selected places by morning, afternoon, and evening slots with recommended duration times.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 4. Manage Your Budget -->
+            <div class="col-md-6 col-lg-4 reveal">
+                <div class="feature-card h-100 p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="feature-icon m-0">
+                            <i class="bi bi-cash-coin"></i>
+                        </div>
+                        <span class="badge rounded-pill bg-light text-success border">04</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Manage Your Budget</h5>
+                    <p class="text-muted flex-grow-1">
+                        View estimated trip costs and get alternatives when the planned trip exceeds the budget. SmartTour flags over-budget plans and offers one-click budget optimization suggestions.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 5. Hotels & Restaurants -->
+            <div class="col-md-6 col-lg-4 reveal">
+                <div class="feature-card h-100 p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="feature-icon m-0">
+                            <i class="bi bi-building"></i>
+                        </div>
+                        <span class="badge rounded-pill bg-light text-success border">05</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Hotels &amp; Restaurants</h5>
+                    <p class="text-muted flex-grow-1">
+                        Explore suitable hotels and restaurants based on available information, preferences and budget. Discover stays by star rating and price tier, and find dining by cuisine and dietary choices.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 6. Transportation -->
+            <div class="col-md-6 col-lg-4 reveal">
+                <div class="feature-card h-100 p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="feature-icon m-0">
+                            <i class="bi bi-train-front"></i>
+                        </div>
+                        <span class="badge rounded-pill bg-light text-success border">06</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Transportation</h5>
+                    <p class="text-muted flex-grow-1">
+                        Get suitable transportation recommendations including train, bus and personal car options. Calculate dynamic fuel or EV electricity costs based on distance and mileage.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 7. Trip PDF -->
+            <div class="col-md-12 col-lg-8 mx-auto reveal">
+                <div class="feature-card p-4 d-flex flex-column flex-md-row align-items-md-center gap-4" style="background: linear-gradient(135deg, var(--st-white) 0%, var(--st-green-soft) 100%);">
+                    <div class="feature-icon m-0" style="width: 64px; height: 64px; font-size: 1.75rem;">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="badge rounded-pill bg-success text-white">07</span>
+                            <h5 class="fw-bold m-0">Trip PDF Export</h5>
+                        </div>
+                        <p class="text-muted mb-0">
+                            Download the final planned trip and itinerary as a PDF. Carry a beautifully styled, offline-ready document complete with day-wise schedules, contact references, and estimated expenses.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section: How SmartTour Works -->
+<section class="st-section st-section-green-soft">
+    <div class="st-container">
+        <div class="section-header center reveal text-center mb-5">
+            <span class="section-eyebrow">Simple &amp; Intuitive Flow</span>
+            <h2 class="section-title">How SmartTour Works</h2>
+            <p class="section-desc mx-auto">From initial inspiration to a completed travel itinerary in six simple steps.</p>
+        </div>
+
+        <!-- 6-Step Visual Flow Grid -->
+        <div class="row g-3 g-lg-4">
+            <!-- Step 1 -->
+            <div class="col-6 col-md-4 col-lg-2 reveal">
+                <div class="step-card h-100 text-center p-3 p-xl-4 bg-white rounded-4 shadow-sm border">
+                    <div class="step-number mx-auto mb-2 fw-bold text-success" style="font-size: 1.25rem;">1</div>
+                    <div class="mb-2 text-success fs-4"><i class="bi bi-compass"></i></div>
+                    <h6 class="fw-bold mb-1" style="font-size: 0.95rem;">Explore</h6>
+                    <p class="small text-muted mb-0" style="font-size: 0.8rem;">Browse destinations &amp; attractions</p>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="col-6 col-md-4 col-lg-2 reveal">
+                <div class="step-card h-100 text-center p-3 p-xl-4 bg-white rounded-4 shadow-sm border">
+                    <div class="step-number mx-auto mb-2 fw-bold text-success" style="font-size: 1.25rem;">2</div>
+                    <div class="mb-2 text-success fs-4"><i class="bi bi-sliders"></i></div>
+                    <h6 class="fw-bold mb-1" style="font-size: 0.95rem;">Select Preferences</h6>
+                    <p class="small text-muted mb-0" style="font-size: 0.8rem;">Budget, days &amp; travel type</p>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="col-6 col-md-4 col-lg-2 reveal">
+                <div class="step-card h-100 text-center p-3 p-xl-4 bg-white rounded-4 shadow-sm border">
+                    <div class="step-number mx-auto mb-2 fw-bold text-success" style="font-size: 1.25rem;">3</div>
+                    <div class="mb-2 text-success fs-4"><i class="bi bi-stars"></i></div>
+                    <h6 class="fw-bold mb-1" style="font-size: 0.95rem;">Get Recommendations</h6>
+                    <p class="small text-muted mb-0" style="font-size: 0.8rem;">Matched stays, food &amp; transit</p>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="col-6 col-md-4 col-lg-2 reveal">
+                <div class="step-card h-100 text-center p-3 p-xl-4 bg-white rounded-4 shadow-sm border">
+                    <div class="step-number mx-auto mb-2 fw-bold text-success" style="font-size: 1.25rem;">4</div>
+                    <div class="mb-2 text-success fs-4"><i class="bi bi-calendar2-check"></i></div>
+                    <h6 class="fw-bold mb-1" style="font-size: 0.95rem;">Plan Trip</h6>
+                    <p class="small text-muted mb-0" style="font-size: 0.8rem;">Day-wise personalized itinerary</p>
+                </div>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="col-6 col-md-4 col-lg-2 reveal">
+                <div class="step-card h-100 text-center p-3 p-xl-4 bg-white rounded-4 shadow-sm border">
+                    <div class="step-number mx-auto mb-2 fw-bold text-success" style="font-size: 1.25rem;">5</div>
+                    <div class="mb-2 text-success fs-4"><i class="bi bi-currency-rupee"></i></div>
+                    <h6 class="fw-bold mb-1" style="font-size: 0.95rem;">Check Budget</h6>
+                    <p class="small text-muted mb-0" style="font-size: 0.8rem;">Review totals &amp; optimize</p>
+                </div>
+            </div>
+
+            <!-- Step 6 -->
+            <div class="col-6 col-md-4 col-lg-2 reveal">
+                <div class="step-card h-100 text-center p-3 p-xl-4 bg-white rounded-4 shadow-sm border">
+                    <div class="step-number mx-auto mb-2 fw-bold text-success" style="font-size: 1.25rem;">6</div>
+                    <div class="mb-2 text-success fs-4"><i class="bi bi-cloud-arrow-down"></i></div>
+                    <h6 class="fw-bold mb-1" style="font-size: 0.95rem;">Download Trip Plan</h6>
+                    <p class="small text-muted mb-0" style="font-size: 0.8rem;">Save online or export PDF</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Disclaimer Banner -->
+        <div class="mt-5 p-4 rounded-4 bg-white shadow-sm border reveal">
+            <div class="d-flex flex-column flex-md-row align-items-md-center gap-3">
+                <div class="text-success fs-2">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <h6 class="fw-bold mb-1 text-dark">Platform Transparency Note</h6>
+                    <p class="small text-muted mb-0">
+                        SmartTour is an informational recommendation and itinerary generation system. SmartTour does not process hotel, restaurant, ticket, or transportation bookings. All cost projections are transparent estimates intended to help travelers budget efficiently before embarking on their journey.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Banner -->
+<section class="cta-section">
+    <div class="cta-section-bg" style="background-image: url('/media/destinations/WhatsApp_Image_2026-08-29_at_11.20.43_PM.jpeg');"></div>
+    <div class="cta-section-overlay"></div>
+    <div class="st-container text-center reveal position-relative" style="z-index: 2;">
+        <h2 class="text-white mb-3">Ready to Plan Your Next Adventure?</h2>
+        <p class="text-white opacity-75 mb-4 mx-auto" style="max-width: 580px;">
+            Set your travel dates, define your budget, and let SmartTour design your ideal day-wise Indian travel itinerary.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="{% url 'plan_trip' %}" class="st-btn st-btn-primary st-btn-lg">
+                <i class="bi bi-map"></i> Plan Trip Now
+            </a>
+            <a href="{% url 'destination_list' %}" class="st-btn st-btn-outline-light st-btn-lg">
+                <i class="bi bi-compass"></i> Browse Destinations
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

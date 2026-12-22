@@ -1,0 +1,348 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static %}
+{% block title %}Hotels - SmartTour{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+    <div class="page-hero-bg"
+         style="background-image:url('/media/hotels/WhatsApp_Image_2026-08-30_at_12.43.15_AM.jpeg');">
+    </div>
+
+    <div class="st-container">
+        <h1 class="page-hero-title">Find Your Perfect Stay</h1>
+        <p class="page-hero-subtitle">
+            Browse accommodations by destination, star rating, and budget —
+            curated for every type of traveler.
+        </p>
+    </div>
+</section>
+
+
+<div class="st-container" style="padding: 3rem 1.25rem 5rem;">
+
+    <!-- Destination Filter -->
+    <form method="get" class="st-filter-bar reveal">
+
+        <label class="st-filter-label" for="destination-filter">
+            <i class="bi bi-geo-alt me-1"></i>
+            Destination:
+        </label>
+
+        <select name="destination"
+                id="destination-filter"
+                class="st-filter-select"
+                onchange="this.form.submit()">
+
+            <option value="">All Destinations</option>
+
+            {% for dest in destinations %}
+            <option value="{{ dest.slug }}"
+                {% if request.GET.destination == dest.slug %}selected{% endif %}>
+                {{ dest.name }}
+            </option>
+            {% endfor %}
+
+        </select>
+
+        {% if request.GET.star %}
+        <input type="hidden"
+               name="star"
+               value="{{ request.GET.star }}">
+        {% endif %}
+
+        {% if request.GET.budget %}
+        <input type="hidden"
+               name="budget"
+               value="{{ request.GET.budget }}">
+        {% endif %}
+
+    </form>
+
+
+    {% if request.GET.destination %}
+
+    <!-- =========================================================
+         FILTERED VIEW
+         When one destination is selected, show ALL hotels
+         ========================================================= -->
+
+    <div class="st-listing-grid">
+
+        {% for hotel in hotels %}
+
+        <article class="listing-card reveal">
+
+            <div class="listing-card-img">
+
+                <img src="{{ hotel.get_image_url }}"
+                     alt="{{ hotel.name }}">
+
+                <span class="listing-card-badge">
+                    <i class="bi bi-geo-alt"></i>
+                    {{ hotel.destination.name }}
+                </span>
+
+            </div>
+
+
+            <div class="listing-card-body">
+
+                <h3 class="listing-card-title">
+                    {{ hotel.name }}
+                </h3>
+
+                <p class="listing-card-location">
+                    <i class="bi bi-geo-alt"></i>
+                    {{ hotel.destination.name }}, {{ hotel.destination.state }}
+                </p>
+
+                <p class="listing-card-stars">
+                    {{ hotel.get_stars_display }}
+                </p>
+
+                <p class="listing-card-info">
+                    <i class="bi bi-star-fill text-warning"></i>
+                    {{ hotel.rating }}/5 rating
+                </p>
+
+
+                {% if hotel.amenities %}
+
+                <div class="listing-card-amenities">
+
+                    {% for amenity in hotel.get_amenities_list|slice:":4" %}
+
+                    <span class="amenity-tag">
+                        {{ amenity }}
+                    </span>
+
+                    {% endfor %}
+
+                </div>
+
+                {% endif %}
+
+
+                <div class="listing-card-footer">
+
+                    <div class="listing-card-price">
+                        ₹{{ hotel.price_per_night|floatformat:0 }}
+                        <small>/ night</small>
+                    </div>
+
+
+                    <div class="listing-card-actions">
+
+                        <a href="{% url 'hotel_detail' hotel.pk %}"
+                           class="st-btn st-btn-outline-green st-btn-sm">
+                            Details
+                        </a>
+
+                        {% if hotel.booking_url %}
+
+                        <a href="{{ hotel.booking_url }}"
+                           target="_blank"
+                           class="st-btn st-btn-primary st-btn-sm">
+                            Book
+                            <i class="bi bi-box-arrow-up-right"></i>
+                        </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </article>
+
+
+        {% empty %}
+
+        <div class="empty-state col-12">
+
+            <i class="bi bi-building d-block"></i>
+
+            <p class="text-muted mt-3">
+                No hotels found for this destination.
+            </p>
+
+            <a href="{% url 'hotel_list' %}"
+               class="st-btn st-btn-outline-green st-btn-sm mt-2">
+                View All Hotels
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    {% else %}
+
+    <!-- =========================================================
+         ALL DESTINATIONS VIEW
+         Show ONLY 3 hotels for each destination
+         ========================================================= -->
+
+    {% regroup hotels by destination as hotel_groups %}
+
+
+    {% for group in hotel_groups %}
+
+    <section class="st-destination-group reveal">
+
+        <!-- Destination Header -->
+        <div class="st-destination-group-header">
+
+            <h2 class="st-destination-group-title">
+                <i class="bi bi-geo-alt-fill"></i>
+                {{ group.grouper.name }}
+            </h2>
+
+
+            <a href="?destination={{ group.grouper.slug }}"
+               class="st-btn st-btn-outline-green st-btn-sm">
+
+                View all in {{ group.grouper.name }}
+
+            </a>
+
+        </div>
+
+
+        <!-- =====================================================
+             HOTEL CARDS
+             ONLY FIRST 3 HOTELS ARE SHOWN HERE
+             ===================================================== -->
+
+        <div class="st-listing-grid">
+
+            {% for hotel in group.list|slice:":3" %}
+
+            <article class="listing-card">
+
+                <!-- Hotel Image -->
+                <div class="listing-card-img">
+
+                    <img src="{{ hotel.get_image_url }}"
+                         alt="{{ hotel.name }}">
+
+                    <span class="listing-card-badge">
+                        {{ hotel.get_stars_display }}
+                    </span>
+
+                </div>
+
+
+                <!-- Hotel Information -->
+                <div class="listing-card-body">
+
+                    <h3 class="listing-card-title">
+                        {{ hotel.name }}
+                    </h3>
+
+
+                    <p class="listing-card-location">
+                        <i class="bi bi-geo-alt"></i>
+                        {{ hotel.destination.name }}
+                    </p>
+
+
+                    <p class="listing-card-info">
+                        <i class="bi bi-star-fill text-warning"></i>
+                        {{ hotel.rating }}/5
+                        ·
+                        ₹{{ hotel.price_per_night|floatformat:0 }}/night
+                    </p>
+
+
+                    <!-- Amenities -->
+                    {% if hotel.amenities %}
+
+                    <div class="listing-card-amenities">
+
+                        {% for amenity in hotel.get_amenities_list|slice:":3" %}
+
+                        <span class="amenity-tag">
+                            {{ amenity }}
+                        </span>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% endif %}
+
+
+                    <!-- Footer -->
+                    <div class="listing-card-footer">
+
+                        <div class="listing-card-price">
+
+                            ₹{{ hotel.price_per_night|floatformat:0 }}
+
+                            <small>/ night</small>
+
+                        </div>
+
+
+                        <div class="listing-card-actions">
+
+                            <a href="{% url 'hotel_detail' hotel.pk %}"
+                               class="st-btn st-btn-outline-green st-btn-sm">
+                                Details
+                            </a>
+
+
+                            {% if hotel.booking_url %}
+
+                            <a href="{{ hotel.booking_url }}"
+                               target="_blank"
+                               class="st-btn st-btn-primary st-btn-sm">
+
+                                Book
+                                <i class="bi bi-box-arrow-up-right"></i>
+
+                            </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    {% empty %}
+
+    <!-- No Hotels -->
+    <div class="empty-state">
+
+        <i class="bi bi-building d-block"></i>
+
+        <p class="text-muted mt-3">
+            No hotels found.
+        </p>
+
+    </div>
+
+    {% endfor %}
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,207 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static %}
+{% load custom_filters %}
+{% block title %}Your Perfect Trip Plan - SmartTour{% endblock %}
+
+{% block content %}
+<div class="st-container" style="padding: 3rem 1.25rem 5rem; padding-top: calc(var(--st-nav-height) + 2rem);">
+    <!-- Header -->
+    <div class="journey-header reveal">
+        <span class="hero-eyebrow" style="opacity:1; animation:none;">Your Personalized Journey</span>
+        <h2>{% if prefs.source %}{{ prefs.source }} &rarr; {% endif %}{{ destination.name }}</h2>
+        <p class="mb-0" style="opacity:0.85;">{{ prefs.days }} days · {{ prefs.travelers }} travelers · Crafted just for you</p>
+    </div>
+
+    {% if optimized %}
+    <div class="alert alert-info rounded-4 reveal">
+        <h6 class="fw-bold mb-2"><i class="bi bi-magic"></i> Trip Optimized</h6>
+        <ul class="mb-0 small">
+            {% for change in changes %}
+            <li>{{ change }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4 reveal">
+        <div class="col-6 col-lg-3">
+            <div class="summary-card text-center">
+                <p class="text-muted small mb-1">Duration</p>
+                <h4 class="fw-bold mb-0" style="font-family:'Playfair Display',serif;">{{ prefs.days }} Days</h4>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="summary-card text-center">
+                <p class="text-muted small mb-1">Travelers</p>
+                <h4 class="fw-bold mb-0" style="font-family:'Playfair Display',serif;">{{ prefs.travelers }}</h4>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="summary-card text-center">
+                <p class="text-muted small mb-1">Your Budget</p>
+                <h4 class="fw-bold text-success mb-0" style="font-family:'Playfair Display',serif;">₹{{ budget_data.user_budget|floatformat:0 }}</h4>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="summary-card text-center">
+                <p class="text-muted small mb-1">Est. Cost</p>
+                <h4 class="fw-bold {% if budget_data.is_over_budget %}text-danger{% else %}text-success{% endif %} mb-0" style="font-family:'Playfair Display',serif;">₹{{ budget_data.estimated_total|floatformat:0 }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Budget Overview -->
+  {% if budget_data.is_over_budget %}
+    <div class="budget-alert over-budget p-4 mb-4 reveal">
+        <h5 class="fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill"></i> Your planned trip is over budget</h5>
+        <div class="row g-2 mt-2 small">
+            <div class="col-md-4">Your budget: <strong>₹{{ budget_data.user_budget|floatformat:0 }}</strong></div>
+            <div class="col-md-4">Estimated cost: <strong>₹{{ budget_data.estimated_total|floatformat:0 }}</strong></div>
+            <div class="col-md-4">Over by: <strong class="text-danger">₹{{ budget_data.estimated_total|subtract:budget_data.user_budget|floatformat:0 }}</strong></div>
+        </div>
+        <p class="mb-3 mt-2">Would you like us to optimize your trip?</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'optimize_trip' %}" class="st-btn st-btn-green"><i class="bi bi-magic"></i> Yes, Optimize My Trip</a>
+            <form method="post" action="{% url 'save_trip' %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="st-btn st-btn-outline-green">No, Keep Current Plan</button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="budget-alert under-budget p-4 mb-4 reveal">
+        <h5 class="fw-bold text-success"><i class="bi bi-check-circle-fill"></i> Your trip fits within your budget</h5>
+        <div class="row g-2 mt-2 small">
+            <div class="col-md-4">Budget: <strong>₹{{ budget_data.user_budget|floatformat:0 }}</strong></div>
+            <div class="col-md-4">Estimated: <strong>₹{{ budget_data.estimated_total|floatformat:0 }}</strong></div>
+            <div class="col-md-4">Remaining: <strong class="text-success">₹{{ budget_data.remaining|floatformat:0 }}</strong></div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Day-wise Itinerary Timeline -->
+        <div class="col-lg-8">
+            <div class="rec-section-header reveal">
+                <div class="rec-section-icon"><i class="bi bi-calendar2-week"></i></div>
+                <h4>Day-wise Itinerary</h4>
+            </div>
+
+            <div class="itinerary-timeline reveal">
+                {% for day_info in itinerary %}
+                <div class="timeline-day">
+                    <div class="day-header">
+                        <span class="day-header-num">{{ day_info.day }}</span>
+                        Day {{ day_info.day }}
+                    </div>
+                    <div class="timeline-track">
+                        {% for item in day_info.items %}
+                        <div class="timeline-item">
+                            <div class="timeline-time-block">
+                                <span class="timeline-time">{{ item.time }}</span>
+                            </div>
+                            <div class="timeline-icon-wrap">
+                                <i class="bi {{ item.icon }}"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6>{{ item.title }}</h6>
+                                {% if item.type == 'place' %}
+                                <p><i class="bi {{ item.place.get_category_icon }}"></i> {{ item.place.get_category_display }} · {{ item.place.visit_duration }}h · {% if item.place.entry_fee %}₹{{ item.place.entry_fee|floatformat:0 }}{% else %}Free{% endif %}</p>
+                                {% elif item.type == 'restaurant' %}
+                                <p><i class="bi bi-cup-straw"></i> Dining · Local cuisine</p>
+                                {% else %}
+                                <p>{{ item.type|title }} activity</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted">No itinerary could be generated. Try adjusting your preferences.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="sidebar-card reveal">
+                <h6><i class="bi bi-train-front me-2"></i>Transportation</h6>
+                {% if transport_type %}
+                <p class="fw-bold mb-1">{% if prefs.source %}{{ prefs.source }} &rarr; {{ destination.name }} · {% endif %}{{ transport_type_display|default:transport_type|title }}</p>
+                {% if transport_cost > 0 %}<p class="text-muted small mb-1">Cost: ₹{{ transport_cost|floatformat:0 }}</p>{% endif %}
+                {% if transport_reason %}<p class="small text-success mb-0">{{ transport_reason }}</p>{% endif %}
+                {% endif %}
+            </div>
+
+            {% if selected_hotel %}
+            <div class="sidebar-card reveal">
+                <h6><i class="bi bi-building me-2"></i>Recommended Hotel</h6>
+                <p class="fw-bold mb-1">{{ selected_hotel.name }}</p>
+                <p class="listing-card-stars mb-1">{{ selected_hotel.get_stars_display }}</p>
+                <p class="small mb-2"><i class="bi bi-star-fill text-warning"></i> {{ selected_hotel.rating }} · ₹{{ selected_hotel.price_per_night|floatformat:0 }}/night</p>
+                {% if selected_hotel.booking_url %}
+                <a href="{{ selected_hotel.booking_url }}" target="_blank" class="st-btn st-btn-primary w-100 st-btn-sm">Check Availability <i class="bi bi-box-arrow-up-right"></i></a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if selected_restaurants %}
+            <div class="sidebar-card reveal">
+                <h6><i class="bi bi-cup-straw me-2"></i>Recommended Restaurants</h6>
+                {% for rest in selected_restaurants %}
+                <div class="d-flex justify-content-between align-items-center py-2 {% if not forloop.last %}border-bottom{% endif %}">
+                    <div>
+                        <p class="fw-semibold small mb-0">{{ rest.name }}</p>
+                        <p class="text-muted small mb-0">{{ rest.get_price_range_display }} · <i class="bi bi-star-fill text-warning"></i> {{ rest.rating }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="sidebar-card reveal">
+                <h6><i class="bi bi-cash-coin me-2"></i>Budget Overview</h6>
+                <table class="table table-sm mb-0">
+                    <tr><td class="text-muted">Hotel</td><td class="text-end fw-semibold">₹{{ budget_data.hotel|floatformat:0 }}</td></tr>
+                    <tr><td class="text-muted">Food</td><td class="text-end fw-semibold">₹{{ budget_data.food|floatformat:0 }}</td></tr>
+                    <tr><td class="text-muted">Transport</td><td class="text-end fw-semibold">₹{{ budget_data.transport|floatformat:0 }}</td></tr>
+                    <tr><td class="text-muted">Entry Fees</td><td class="text-end fw-semibold">₹{{ budget_data.entry_fees|floatformat:0 }}</td></tr>
+                    <tr><td class="text-muted">Misc</td><td class="text-end fw-semibold">₹{{ budget_data.misc|floatformat:0 }}</td></tr>
+                    <tr style="border-top:2px solid var(--st-green-soft);"><td class="fw-bold">Estimated Total</td><td class="text-end fw-bold">₹{{ budget_data.estimated_total|floatformat:0 }}</td></tr>
+                    <tr><td class="text-muted">Your Budget</td><td class="text-end">₹{{ budget_data.user_budget|floatformat:0 }}</td></tr>
+                    <tr class="{% if budget_data.is_over_budget %}text-danger{% else %}text-success{% endif %}">
+                        <td class="fw-bold">{% if budget_data.is_over_budget %}Over Budget{% else %}Remaining{% endif %}</td>
+                        <td class="text-end fw-bold">₹{{ budget_data.remaining|floatformat:0 }}</td>
+                    </tr>
+                </table>
+            </div>
+
+            {% if car_cost_data %}
+            <div class="sidebar-card reveal">
+                <h6><i class="bi bi-car-front me-2"></i>Personal Car Cost</h6>
+                <table class="table table-sm mb-0">
+                    <tr><td>{{ car_cost_data.fuel_label }}</td><td class="text-end">₹{{ car_cost_data.fuel_cost|floatformat:0 }}</td></tr>
+                    <tr><td>Toll</td><td class="text-end">₹{{ car_cost_data.toll|floatformat:0 }}</td></tr>
+                    <tr><td>Parking</td><td class="text-end">₹{{ car_cost_data.parking|floatformat:0 }}</td></tr>
+                    <tr class="fw-bold"><td>Total</td><td class="text-end">₹{{ car_cost_data.total|floatformat:0 }}</td></tr>
+                    <tr><td>Per Person</td><td class="text-end">₹{{ car_cost_data.per_person|floatformat:0 }}</td></tr>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="text-center mt-5 reveal">
+        <form method="post" action="{% url 'save_trip' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="st-btn st-btn-green st-btn-lg me-2"><i class="bi bi-save"></i> Save Trip</button>
+        </form>
+        {% if not budget_data.is_over_budget %}
+        <a href="{% url 'optimize_trip' %}" class="st-btn st-btn-outline-green me-2"><i class="bi bi-magic"></i> Optimize Budget</a>
+        {% endif %}
+        <a href="{% url 'plan_trip' %}" class="st-btn st-btn-outline-green"><i class="bi bi-arrow-left"></i> Modify Preferences</a>
+    </div>
+</div>
+{% endblock %}

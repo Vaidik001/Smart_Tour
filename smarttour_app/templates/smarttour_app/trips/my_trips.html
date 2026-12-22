@@ -1,0 +1,58 @@
+{% extends 'smarttour_app/base.html' %}
+{% load static %}
+{% block title %}My Trips - SmartTour{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="st-container">
+        <h1 class="page-hero-title">My Trips</h1>
+        <p class="page-hero-subtitle">Your saved travel plans and itineraries.</p>
+    </div>
+</section>
+
+<div class="st-container" style="padding: 3rem 1.25rem 5rem;">
+    <div class="d-flex justify-content-between align-items-center mb-4 reveal">
+        <div>
+            <span class="section-eyebrow">Your journeys</span>
+            <h2 class="section-title mb-0">Saved Trip Plans</h2>
+        </div>
+        <a href="{% url 'plan_trip' %}" class="st-btn st-btn-green"><i class="bi bi-plus-circle"></i> Plan New Trip</a>
+    </div>
+
+    <div class="st-listing-grid">
+        {% for trip in trips %}
+        <article class="listing-card reveal">
+            {% if trip.destination %}
+            <div class="listing-card-img">
+                <img src="{{ trip.destination.get_image_url }}" alt="{{ trip.title }}">
+                <span class="listing-card-badge">{{ trip.get_status_display }}</span>
+            </div>
+            {% endif %}
+            <div class="listing-card-body">
+                <h3 class="listing-card-title">{{ trip.title }}</h3>
+                <p class="listing-card-location">{% if trip.source and trip.destination %}<i class="bi bi-geo-alt"></i> {{ trip.source }} &rarr; {{ trip.destination.name }} · {% endif %}<i class="bi bi-calendar3"></i> {{ trip.days }} days · {{ trip.travelers }} travelers</p>
+                <p class="listing-card-info">Budget: ₹{{ trip.budget|floatformat:0 }} · Est: ₹{{ trip.estimated_cost|floatformat:0 }}</p>
+                <div class="mb-3">
+                    <span class="amenity-tag">{{ trip.get_status_display }}</span>
+                    {% if trip.is_over_budget %}<span class="amenity-tag" style="background:#fde8e8;color:#c0392b;">Over Budget</span>{% endif %}
+                </div>
+                <div class="listing-card-footer" style="border:none; padding-top:0;">
+                    <div class="listing-card-actions flex-wrap">
+                        <a href="{% url 'trip_detail' trip.pk %}" class="st-btn st-btn-outline-green st-btn-sm">View</a>
+                        <a href="{% url 'download_pdf' trip.pk %}" class="st-btn st-btn-green st-btn-sm"><i class="bi bi-file-pdf"></i> PDF</a>
+                        <a href="{% url 'review_trip' trip.pk %}" class="st-btn st-btn-outline-green st-btn-sm"><i class="bi bi-star"></i> Review</a>
+                        <a href="{% url 'delete_trip' trip.pk %}" class="st-btn st-btn-outline-green st-btn-sm" style="color:#c0392b; border-color:#c0392b;"><i class="bi bi-trash"></i></a>
+                    </div>
+                </div>
+            </div>
+        </article>
+        {% empty %}
+        <div class="empty-state" style="grid-column:1/-1;">
+            <i class="bi bi-suitcase-lg d-block"></i>
+            <p class="text-muted mt-3">You haven't planned any trips yet.</p>
+            <a href="{% url 'plan_trip' %}" class="st-btn st-btn-green mt-2"><i class="bi bi-plus-circle"></i> Plan My First Trip</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
